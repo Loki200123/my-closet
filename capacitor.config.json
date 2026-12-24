@@ -1,0 +1,6 @@
+{
+  "appId": "com.klein.mycloset",
+  "appName": "My Closet",
+  "webDir": "www",
+  "android": { "backgroundColor": "#ffffff" }
+}
