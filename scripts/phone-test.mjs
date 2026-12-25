@@ -30,6 +30,7 @@ try {
   console.log('INFO ', await js(`return navigator.userAgent+' | '+innerWidth+'x'+innerHeight+' | top inset '+getComputedStyle(document.body).paddingTop+' | overflow '+(document.documentElement.scrollWidth-innerWidth)`));
   ok('native plugins are ready', await js(`return document.documentElement.classList.contains('phone')&&!$('pic').hidden`));
   shot('1-open');
+  ok('tapping wears a piece and the layer arrows move it', await js(`const names=()=>[...document.querySelectorAll('#layers .nm')].map(e=>e.textContent),tap=()=>document.querySelector('[data-id=s-leather]').click();tap();const a=names();document.querySelector('#layers [title="Move back"]').click();const b=names();tap();return a[0]==='Black leather jacket'&&b[1]===a[0]&&b[0]===a[1]&&!names().includes(a[0])`));
   await js(`const b=await(await fetch('jeans.webp')).blob(),t=new DataTransfer();t.items.add(new File([b],'test.webp',{type:'image/webp'}));$('file').files=t.files;$('file').dispatchEvent(new Event('change'));for(let i=0;i<60&&!$('dlg').open;i++)await wait(200);await wait(900)`);
   shot('2-add'); ok('a new photo opens in the editor', await js(`return $('dlg').open&&!$('ok').disabled`));
   await js(`$('fn').value='Phone test pants';$('ok').click();await wait(1500)`);
