@@ -22,10 +22,12 @@ async function connect() {
 }
 const send = (method, params = {}) => new Promise(r => { calls.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
 const js = async e => { const d = await send('Runtime.evaluate', { expression: `(async()=>{const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms));${e}})()`, awaitPromise: true, returnByValue: true, userGesture: true }); if (d.result.exceptionDetails) throw Error(d.result.exceptionDetails.exception?.description); return d.result.result.value; };
+const focus = () => sh('adb shell dumpsys window').match(/mCurrentFocus=.*/)?.[0].trim() || '';
+// The emulator's own home screen can hang and put a "not responding" box over the app, which swallows key presses. Close it, but never one about our app.
+const clearBox = async () => { for (let i = 0; i < 10; i++) { const f = focus(), who = f.match(/Not Responding: ([\w.]+)/)?.[1]; if (f.includes(ID + '/')) return f; if (who && who !== ID) { console.log('NOTE  closing a box about', who); sh(`adb shell am force-stop ${who}`); } await wait(1000); } return focus(); };
 const ok = (name, pass, more = '') => { console.log(`${pass ? 'PASS' : 'FAIL'}  ${name} ${more}`); if (!pass) process.exitCode = 1; };
 const start = async () => { sh(`adb shell am start -W -n ${ID}/.MainActivity`); await connect(); await js(`for(let i=0;i<80&&!document.querySelector('.pick');i++)await wait(250);await wait(1500)`); };
 try {
-  sh('adb shell settings put global hide_error_dialogs 1'); // the emulator's own launcher can hang, and its "not responding" box would swallow the back key
   sh('adb install -r my-closet.apk'); await start();
   ok('opens with the closet', (await js(`return document.querySelectorAll('.pick').length`)) >= 15);
   console.log('INFO ', await js(`return navigator.userAgent+' | '+innerWidth+'x'+innerHeight+' | top inset '+getComputedStyle(document.body).paddingTop+' | overflow '+(document.documentElement.scrollWidth-innerWidth)`));
@@ -45,10 +47,10 @@ try {
   await js(`$('fn').value='Phone test pants';$('ok').click();await wait(1500)`);
   sh(`adb shell am force-stop ${ID}`); await wait(1500); await start();
   ok('the piece is still there after closing the app', await js(`return [...document.querySelectorAll('.ed')].some(e=>e.textContent==='Phone test pants')`));
-  await js(`$('bk').click();await wait(400)`); sh('adb shell input keyevent 4');
+  const front = await clearBox(); await js(`$('bk').click();await wait(400)`); sh('adb shell input keyevent 4');
   // a slow emulator can take a few seconds to deliver the key
   const shut = await js(`const t=Date.now();while($('bkD').open&&Date.now()-t<10000)await wait(100);return $('bkD').open?-1:Date.now()-t`);
-  ok('the back button closes a window', shut >= 0, `after ${shut} ms`); if (shut < 0) shot('back-failed');
+  ok('the back button closes a window', shut >= 0, `after ${shut} ms, in front: ${front}`); if (shut < 0) shot('back-failed');
   await js(`$('bk').click();await wait(300);$('bkOut').click()`); await wait(7000); shot('3-backup');
   const top = sh('adb shell dumpsys activity activities').match(/(?:topResumedActivity|ResumedActivity).*/g)?.join(' ') || '';
   ok('backup opens the Android share sheet', /chooser|resolver|intentresolver/i.test(top), top.slice(0, 140));

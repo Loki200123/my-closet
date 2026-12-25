@@ -31,13 +31,13 @@ header button{padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap}
 #tools button{padding:0 11px;font-size:13px;font-weight:600}#tools .row{gap:6px;flex-wrap:nowrap}
 .seg{display:flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
 .seg button{min-height:38px;border:0;color:var(--mut)}
-.seg [aria-pressed=true],#styles [aria-pressed=true],#filters [aria-pressed=true],.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.seg [aria-pressed=true],#filters [aria-pressed=true],.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 #theory{padding:12px;margin-bottom:10px;display:grid;gap:10px}
 #theory .t{display:flex;align-items:center;gap:8px}#theory h2{font-size:16px;white-space:nowrap}#pageN{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .badge{padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap;background:#2a2a34;color:var(--ink)}
 .badge[data-v=great]{background:#34C759;color:#06210f}.badge[data-v=ok]{background:#1f6b43;color:#fff}.badge[data-v=bad]{background:#4a2620;color:#ffc4b5}.badge:empty{display:none}
 #palette{display:flex;height:22px;border-radius:8px;overflow:hidden}#palette i{flex:1}
-#styles{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#styles button{flex:none;min-height:40px;padding:0 13px;font-size:13px;font-weight:600}#styles button,#styleN,#ideaT{text-transform:capitalize}
+
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
 main h2{font-size:14px;margin-bottom:8px}main>*{padding:10px}
 #stage{--board:#3a3a46}
@@ -75,7 +75,7 @@ button[aria-pressed=true]{border-color:var(--acc)}
 <header><div><h1>My Closet</h1><p class="mut" id="sub">Outfit builder</p><p class="mut" id="where" role="status"></p></div><div class="row"><button id="bk">Backup</button><button class="main" id="add">+ Add Clothes</button></div></header>
 <div class="wrap">
 <div id="tools"><div class="row"><button id="undo">Undo</button><button id="fit">Auto-layer</button><button id="clear">Clear</button></div><div class="seg" role="group" aria-label="Preview style"><button id="viewF" aria-pressed="true">Flat</button><button id="viewM" aria-pressed="false">Mannequin</button></div></div>
-<section id="theory" class="card" aria-label="Color theory"><div class="t"><h2 id="styleN"></h2><span class="mut" id="pageN"></span><span class="badge" id="pct"></span></div><div id="palette" aria-hidden="true"></div><nav id="styles" aria-label="Style"></nav></section>
+<section id="theory" class="card" aria-label="Color theory"><div class="t"><h2>Color Theory</h2><span class="mut" id="pageN"></span><span class="badge" id="pct"></span></div><div id="palette" aria-hidden="true"></div></section>
 <main><section id="stage" class="card" aria-label="Outfit preview"><h2>Outfit Preview</h2>
 <div class="preview-stage"><canvas id="cv" tabindex="0" aria-label="Outfit preview. Tap a piece to select it."></canvas>
 <div id="doll" hidden><svg id="mannequin" viewBox="0 0 100 200" aria-hidden="true"><defs><linearGradient id="mqA" x1="0" x2="1"><stop offset="0" stop-color="#7f8290"/><stop offset=".38" stop-color="#b9bcc8"/><stop offset=".62" stop-color="#a9acb9"/><stop offset="1" stop-color="#6d707d"/></linearGradient></defs>
@@ -112,4 +112,4 @@ dialog{width:min(720px,calc(100vw - 24px));max-height:92vh;border:0;border-radiu
 <dialog id="bkD" aria-labelledby="bkT"><div class="head"><h2 id="bkT">Backup</h2><button class="quiet" id="bkX">Close</button></div>
 <p>Your closet is saved on this phone, not on a server. If the phone is lost or the app is deleted, the closet goes with it. A backup puts everything in one file.</p><p class="mut" id="bkW" style="margin:8px 0 14px"></p>
 <div class="row"><button class="main" id="bkOut">Make a backup</button><button id="bkIn">Restore from a file</button></div><p id="bkM" role="status" style="margin-top:12px"></p><input type="file" id="bkF" accept=".json,application/json,application/octet-stream,text/plain" hidden></dialog>
-<script src="vendor/capacitor.js"></script><script src="styles.js"></script><script src="palettes.js"></script><script src="app.js"></script></body></html>
+<script src="vendor/capacitor.js"></script><script src="palettes.js"></script><script src="app.js"></script></body></html>
