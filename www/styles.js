@@ -1,0 +1,28 @@
+// n name, p palette, fit preferred fits, k favourite types, pat print tolerance 0-1, lay ideal number of tops, bot/shoe what to look for, tip
+const STYLES=[
+['Streetwear',['#1b1b1d','#8b8c8e','#f2f1ec','#2447b8','#7c7d2c'],'baggy boxy','hoodie tee jacket knit',.8,2,'baggy washed-black jeans or cargos','chunky white or grey sneakers','Go big on top and bottom, then let one piece be loud.'],
+['Japanese casual',['#c9c3b2','#7d7f57','#30395a','#8c8074','#f1ede2'],'boxy baggy','shirt knit jacket polo',.7,2,'wide cropped trousers in olive or navy','suede clogs or plain canvas shoes','Boxy tops over wide, slightly short pants. Let layers show at the collar and hem.'],
+['Minimal',['#f4f2ec','#c8c6bf','#8a8883','#3a3a3b','#121213'],'regular boxy','tee knit shirt',.1,2,'straight charcoal or cream trousers','plain white leather sneakers','Two or three quiet colors. The fit does the talking.'],
+['Smart casual',['#f3efe4','#28395f','#8d7b63','#6b7280','#ffffff'],'regular slim','polo shirt knit jacket',.3,2,'straight navy or stone chinos','loafers or clean leather sneakers','Keep one dressy thing in every outfit: a collar, a loafer or a crease.'],
+['Old money',['#f4eedd','#243356','#6d5a41','#54603f','#c8b48a'],'regular','knit polo shirt',.2,2,'pleated cream or beige trousers','brown loafers','Soft knits, collars and no logos.'],
+['Preppy',['#25407f','#f5f2e9','#8f2736','#33593f','#e5cf7a'],'regular boxy','knit polo shirt',.5,2,'khaki chinos or chino shorts','loafers or white canvas shoes','A cable knit over a collar is the classic move.'],
+['Workwear',['#8d6a3c','#3f4a37','#30415f','#c9b893','#222222'],'boxy regular','jacket shirt tee',.3,2,'duck canvas or painter pants in tan','work boots','Tough fabrics and earth tones. Avoid anything shiny.'],
+['Vintage Americana',['#2c4a7c','#a63a2c','#eee3c8','#7a5a36','#4a4a45'],'regular boxy','shirt tee jacket',.8,2,'straight mid-blue jeans','brown leather boots','Bandana prints, denim and faded color belong here.'],
+['Amekaji',['#30405f','#827a4e','#d9cdb2','#6c4630','#a69f8f'],'boxy regular','shirt jacket knit',.9,3,'raw denim or olive fatigue pants','moc-toe boots','Mix workwear, military and patchwork. Three layers is normal.'],
+['Korean casual',['#e9e5dc','#a8b0b8','#4a4e57','#c4a98d','#1f1f22'],'boxy baggy','knit shirt jacket',.3,2,'wide light-wash jeans or grey slacks','white sneakers or black derbies','Oversized top, long clean pants, soft colors.'],
+['Skater',['#1c1c1c','#f0ede4','#a43c2d','#3b5d3c','#c49a3a'],'baggy boxy','tee hoodie shirt',.7,2,'baggy carpenter pants','flat suede skate shoes','An open shirt over a tee is all the layering you need.'],
+['Grunge',['#2a2a2a','#5b2a2d','#47503c','#7e7a72','#c9c3b5'],'baggy boxy','knit shirt tee',.7,3,'ripped faded black jeans','beat-up boots or canvas high-tops','Frayed hems and holes are good here. Nothing should look new.'],
+['Punk',['#0f0f10','#a3182a','#e9e9e6','#3b3b3d','#2447b8'],'slim regular','tee jacket knit',.7,2,'slim black jeans','black combat boots','Mostly black with one sharp hit of color.'],
+['Y2K',['#7fb2dc','#e6a4c0','#e9e9ee','#3a62c4','#b8b9bf'],'baggy slim','tee hoodie jacket',.7,1,'low, very baggy light denim','silver or chunky sneakers','Tight on top with huge pants, or the reverse.'],
+['Techwear',['#0e0f11','#2b2e33','#555a61','#8a8f96','#4b5340'],'regular slim','jacket hoodie tee',.05,3,'tapered black cargo pants','black trail or high-top sneakers','Black on black. Interest comes from texture and straps.'],
+['Gorpcore',['#4f5b3b','#d8742c','#2f4d66','#c7bfa9','#2a2b2c'],'regular boxy','jacket hoodie knit',.4,3,'nylon hiking pants','trail runners','Real outdoor layers, one bright shell.'],
+['Athleisure',['#1d1e20','#9a9c9f','#f4f4f2','#34507e','#c7d0d6'],'regular baggy','hoodie tee jacket',.1,2,'tapered grey joggers','running shoes','Match the tones like a set, even if it is not one.'],
+['Scandinavian',['#eceae3','#b9b2a4','#5c6570','#2c3037','#2447b8'],'boxy regular','knit jacket shirt',.3,2,'wide ecru jeans','chunky black loafers','Neutrals plus one saturated color, usually a knit.'],
+['Dark academia',['#3b2a20','#5a4a35','#2d3a2e','#d8ccb2','#5e2430'],'regular','knit shirt jacket',.3,3,'brown wool or corduroy trousers','brown oxfords or loafers','Shirt collar, knit, then a wool coat.'],
+['Boho',['#a4703f','#d9c39a','#7f8450','#8c3e2c','#efe5cf'],'baggy regular','shirt knit',1,2,'loose linen trousers','suede sandals or boots','Stack earthy prints that share a color.'],
+['Western',['#7a4e2c','#3e5a80','#e7d9ba','#8f2f25','#262220'],'regular slim','shirt jacket tee',.8,2,'bootcut or straight blue jeans','cowboy boots','Bandana and paisley prints are home here.'],
+['Coastal',['#f7f5ee','#6f9cc0','#28466f','#d8c8a6','#a9b38d'],'regular boxy','shirt polo knit',.4,2,'white or sand linen pants','espadrilles or boat shoes','Cream, blue and sand. Keep it loose and airy.'],
+['Resort',['#f3e9d2','#5b8f86','#d98a5b','#a4a653','#38527c'],'boxy baggy','shirt polo tee',1,1,'linen shorts above the knee','sandals','Wear the print open over something plain.'],
+['Monochrome',['#0f0f0f','#3f3f3f','#7f7f7f','#bfbfbf','#f7f7f7'],'boxy regular','tee knit shirt jacket',.2,2,'pants in the same color family as the top','shoes in the same color family','One color from head to toe, in different shades and textures.'],
+['Dark tailored',['#0f0f11','#1c2236','#34363c','#6f7178','#c9c9cb'],'boxy baggy','jacket knit tee',.2,2,'wide pleated navy pinstripe trousers that sit high','black leather loafers or moccasins','A short, roomy jacket worn closed over very wide trousers. Keep it all black and navy, and let leather against wool do the work.']
+].map(([n,p,fit,k,pat,lay,bot,shoe,tip])=>({n,p,fit:fit.split(' '),k:k.split(' '),pat,lay,bot,shoe,tip}));

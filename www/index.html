@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>My Closet</title>
-<meta name="claude:search" content="My Closet is an outfit builder and virtual closet. Upload flat photos of clothes, the page cuts out the background, and you tap pieces to layer them on a board like a real outfit. Get outfit ideas with color, fit and layering notes, and save looks. Also known as a wardrobe app, outfit planner, lookbook or digital closet.">
+<meta name="claude:search" content="My Closet is an outfit builder and virtual closet. Upload flat photos of clothes, the page cuts out the background, and you drag pieces onto a board where they layer like a real outfit. Pick one of 25 styles to get outfit ideas with color, fit and layering notes, and save looks. Also known as a wardrobe app, outfit planner, lookbook or digital closet.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#131313,#f1f0ec);--mut:light-dark(#5c5b57,#aaa9a3);--line:light-dark(#d5d4cf,#393937);--soft:light-dark(#efeeea,#222221);--acc:light-dark(#2246b5,#91a9ff);--on:light-dark(#fff,#10183a);--ok:light-dark(#646a10,#c3ca5c);--bad:light-dark(#a8341d,#ff9c85)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -23,9 +23,13 @@ input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
 #where:empty{display:none}h1{white-space:nowrap}header .row{justify-content:flex-end}
 .phone body{padding:var(--safe-area-inset-top,env(safe-area-inset-top,0px)) var(--safe-area-inset-right,env(safe-area-inset-right,0px)) var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) var(--safe-area-inset-left,env(safe-area-inset-left,0px))}.phone body{-webkit-tap-highlight-color:transparent}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px max(16px,2.5vw) 12px}
-main{display:grid;grid-template:"stage side" "closet closet"/minmax(0,1.55fr) minmax(280px,1fr);border-block:1px solid var(--line)}
+#styles{display:flex;gap:8px;overflow-x:auto;padding:4px max(16px,2.5vw) 14px;scrollbar-width:thin}
+#styles button{flex:none;min-width:118px;padding:0;overflow:hidden;text-align:left;font-size:14px;font-weight:600;line-height:1.2}
+#styles i{display:flex;height:26px}#styles b{flex:1}#styles span{display:block;padding:8px 9px;white-space:nowrap}
+#styles [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);border-block:1px solid var(--line)}
 #stage{position:relative;display:flex;flex-direction:column;height:clamp(480px,74vh,780px);background:var(--board,#d3d2cd)}
-#cv{width:100%;flex:1;height:0;min-height:0;display:block;cursor:pointer}
+#cv{width:100%;flex:1;height:0;min-height:0;display:block;touch-action:none;cursor:grab}#stage.over{box-shadow:inset 0 0 0 4px var(--acc)}
 #tools{order:-1;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}#tools>*{pointer-events:auto}
 #dots{display:flex;gap:0}#dots button{width:36px;padding:0;border:0;background:none;display:grid;place-items:center}#dots i{width:22px;height:22px;border-radius:50%;border:2px solid #8a8984}#dots [aria-pressed=true] i{border:3px solid var(--acc)}
 #verdict[data-v=bad]{color:var(--bad)}#verdict[data-v=ok]{color:var(--ok)}#review{padding-bottom:12px;border-bottom:1px solid var(--line)}#review h3{font-size:18px}#review ul{margin:6px 0 0;padding-left:18px;font-size:15px;display:grid;gap:6px}
@@ -40,30 +44,32 @@ aside{padding:18px 20px;border-left:1px solid var(--line);display:flex;flex-dire
 .lay .nm{border:0;background:none;padding:0;text-align:left;font-weight:600;font-size:15px;line-height:1.25}
 .lay .ic{width:40px;padding:0;font-size:17px}.lay .opt{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.lay .opt button{font-size:14px;padding:0 11px}.lay .opt label{flex:1 1 130px;font-size:14px}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#closet{grid-area:closet;border-top:1px solid var(--line)}@media(max-width:640px){main{display:block}aside{border-left:0;border-top:1px solid var(--line);max-height:none}#stage{height:66vh;min-height:440px;display:flex;flex-direction:column}#tools{order:-1;position:static;padding:8px 10px;align-items:center}#tools .row{flex-wrap:nowrap;gap:6px}#tools .row button{padding:0 10px;font-size:14px}#dots button{width:30px}#cv{flex:1;height:0}h1{font-size:28px}}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);max-height:none}#stage{height:66vh;min-height:440px;display:flex;flex-direction:column}#tools{order:-1;position:static;padding:8px 10px;align-items:center}#tools .row{flex-wrap:nowrap;gap:6px}#tools .row button{padding:0 10px;font-size:14px}#dots button{width:30px}#cv{flex:1;height:0}h1{font-size:28px}}
 </style>
 <header><h1>My Closet</h1><div class="row"><span class="mut" id="where"></span><button id="bk">Backup</button><button class="main" id="add">Add clothes</button></div></header>
-<main><section id="stage" aria-label="Outfit board"><canvas id="cv" tabindex="0" aria-label="Outfit board. Tap a piece to select it."></canvas>
+<nav id="styles" aria-label="Style"></nav>
+<main><section id="stage" aria-label="Outfit board"><canvas id="cv" tabindex="0" aria-label="Outfit board. Drag pieces to move them, or select one and use the arrow keys."></canvas>
 <div id="tools"><div class="row"><button id="undo">Undo</button><button id="fit">Auto-layer</button><button id="clear">Clear</button></div><div id="dots" role="group" aria-label="Board color"></div></div>
 <div id="verdict" role="status"></div><button id="openB" hidden></button></section>
-<section class="band" id="closet"><div class="head"><h2>Your closet</h2><div class="row" id="filters"></div></div><p class="mut" style="margin-bottom:8px">Tap a piece to wear it or take it off. Tap its name to edit.</p><div class="strip" id="items"></div></section>
-<aside><div><h2>Layers, front to back</h2><p class="mut">Use the arrows to change what sits on top.</p><div id="layers" style="margin-top:8px"></div></div><div class="row"><button class="main" id="save">Save look</button><button id="pic" hidden>Download picture</button></div>
+<aside><div class="row"><button class="main" id="save">Save look</button><button id="pic" hidden>Download picture</button></div>
 <div id="notes"></div><button id="ask" hidden>Ask Claude for a second opinion</button><p id="claude" hidden style="white-space:pre-wrap;font-size:15px"></p>
-</aside></main>
+<div><h2>Layers, front to back</h2><div id="layers" style="margin-top:8px"></div></div></aside></main>
 <style>
 .band{padding:22px max(16px,2.5vw)}.band+.band{border-top:1px solid var(--line)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .strip{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px;margin-inline:-4px;scrollbar-width:thin}
 #closet{background:var(--soft)}#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));overflow:visible}#items .it{width:auto}@media(max-width:640px){#items{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:104px;overflow-x:auto}#items .pick{height:100px}#items .it img{max-height:82px}#filters button{padding:0 11px;font-size:14px}}
-.it{flex:none;width:132px;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.it .pick{width:100%;height:122px;padding:8px;background:#d3d2cd;border-color:transparent;display:grid;place-items:center}.it .pick[aria-pressed=true]{border:3px solid var(--acc);background:#d3d2cd}
+.it{flex:none;width:132px;position:relative;touch-action:pan-x;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.it .pick{width:100%;height:122px;padding:8px;background:#d3d2cd;border-color:transparent;cursor:grab;display:grid;place-items:center}.it .pick[aria-pressed=true]{border:3px solid var(--acc);background:#d3d2cd}
 .it img{max-width:100%;max-height:104px;pointer-events:none}.it .ed{width:100%;min-height:44px;padding:4px 2px;border:0;background:none;text-align:left;font-size:14px;line-height:1.25}.it .ed:hover{text-decoration:underline}
 .idea{flex:none;width:168px}.idea .go{width:100%;height:210px;padding:0;overflow:hidden;background:#d3d2cd}.idea canvas{width:100%;height:100%;display:block}.idea p{font-size:14px;line-height:1.3;margin-top:6px}
+#ghost{position:fixed;z-index:9;pointer-events:none;width:150px;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 12px #0005)}
 dialog{width:min(720px,calc(100vw - 24px));max-height:92vh;border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
 #ed{display:grid;grid-template-columns:1fr 1fr;gap:18px}#ed fieldset{border:0;margin:0;padding:0;display:grid;gap:10px;align-content:start}#ed label{font-size:14px;display:grid;gap:3px}#ed label.ck{display:flex;align-items:center;gap:8px;min-height:36px}.ck input{width:20px;height:20px;accent-color:var(--acc)}
 #pv{width:100%;aspect-ratio:1;border-radius:8px;background:repeating-conic-gradient(#d8d7d2 0 25%,#bdbcb6 0 50%) 0 0/24px 24px}
 @media(max-width:560px){#ed{grid-template-columns:minmax(0,1fr)}#pv{max-height:240px;object-fit:contain}}
 </style>
+<section class="band" id="closet"><div class="head"><h2>Your closet</h2><div class="row" id="filters"></div></div><p class="mut" style="margin-bottom:8px">Drag a piece onto the board, or tap it. Tap its name to edit.</p><div class="strip" id="items"></div></section>
 <section class="band"><div class="head"><h2 id="ideaT">Outfit ideas</h2><label class="row" id="useL"><span class="ck row"><input type="checkbox" id="use"> Only with the selected piece</span></label></div><div class="strip" id="ideas"></div></section>
 <section class="band"><div class="head"><h2>Saved looks</h2></div><div class="strip" id="looks"></div></section>
 <input type="file" id="file" accept="image/*" multiple hidden>
@@ -76,4 +82,4 @@ dialog{width:min(720px,calc(100vw - 24px));max-height:92vh;border:0;border-radiu
 <dialog id="bkD" aria-labelledby="bkT"><div class="head"><h2 id="bkT">Backup</h2><button class="quiet" id="bkX">Close</button></div>
 <p>Your closet is saved on this phone, not on a server. If the phone is lost or the app is deleted, the closet goes with it. A backup puts everything in one file.</p><p class="mut" id="bkW" style="margin:8px 0 14px"></p>
 <div class="row"><button class="main" id="bkOut">Make a backup</button><button id="bkIn">Restore from a file</button></div><p id="bkM" role="status" style="margin-top:12px"></p><input type="file" id="bkF" accept=".json,application/json,application/octet-stream,text/plain" hidden></dialog>
-<script src="vendor/capacitor.js"></script><script src="palettes.js"></script><script src="app.js"></script></body></html>
+<script src="vendor/capacitor.js"></script><script src="styles.js"></script><script src="palettes.js"></script><script src="app.js"></script></body></html>
