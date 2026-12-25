@@ -1,9 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>My Closet</title>
-<meta name="claude:search" content="My Closet is an outfit builder and virtual closet. Upload flat photos of clothes, the page cuts out the background, and you tap pieces to layer them on a board like a real outfit. Get outfit ideas with color, fit and layering notes, and save looks. Also known as a wardrobe app, outfit planner, lookbook or digital closet.">
+<meta name="claude:search" content="My Closet is an outfit builder and virtual closet. Upload flat photos of clothes, the page cuts out the background, and you tap pieces to layer them on a flat board or a mannequin. Get outfit ideas with color, fit and layering notes, and save looks. Also known as a wardrobe app, outfit planner, lookbook or digital closet.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#131313,#f1f0ec);--mut:light-dark(#5c5b57,#aaa9a3);--line:light-dark(#d5d4cf,#393937);--soft:light-dark(#efeeea,#222221);--acc:light-dark(#2246b5,#91a9ff);--on:light-dark(#fff,#10183a);--ok:light-dark(#646a10,#c3ca5c);--bad:light-dark(#a8341d,#ff9c85)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#121216;--card:#1C1C22;--ink:#f2f2f6;--mut:#a5a5b4;--line:#2A2A34;--soft:#1C1C22;--tile:#3a3a46;--acc:#9BA4FF;--on:#14143a;--green:#34C759;--ok:#34C759;--bad:#ff9c85;--safe-b:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.05;font-weight:700;letter-spacing:-.02em}h2{font-size:20px;line-height:1.2;font-weight:700}
@@ -20,52 +19,89 @@ input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style><style>@font-face{font-family:"Schibsted Grotesk";src:url(vendor/font.woff2) format("woff2");font-weight:400 900;font-display:swap}</style></head><body>
 <style>
-#where:empty{display:none}h1{white-space:nowrap}header .row{justify-content:flex-end}
-.phone body{padding:var(--safe-area-inset-top,env(safe-area-inset-top,0px)) var(--safe-area-inset-right,env(safe-area-inset-right,0px)) var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) var(--safe-area-inset-left,env(safe-area-inset-left,0px))}.phone body{-webkit-tap-highlight-color:transparent}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px max(16px,2.5vw) 12px}
-main{display:grid;grid-template:"stage side" "closet closet"/minmax(0,1.55fr) minmax(280px,1fr);border-block:1px solid var(--line)}
-#stage{position:relative;display:flex;flex-direction:column;height:clamp(480px,74vh,780px);background:var(--board,#d3d2cd)}
-#cv{width:100%;flex:1;height:0;min-height:0;display:block;cursor:pointer}
-#tools{order:-1;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}#tools>*{pointer-events:auto}
-#dots{display:flex;gap:0}#dots button{width:36px;padding:0;border:0;background:none;display:grid;place-items:center}#dots i{width:22px;height:22px;border-radius:50%;border:2px solid #8a8984}#dots [aria-pressed=true] i{border:3px solid var(--acc)}
-#verdict[data-v=bad]{color:var(--bad)}#verdict[data-v=ok]{color:var(--ok)}#review{padding-bottom:12px;border-bottom:1px solid var(--line)}#review h3{font-size:18px}#review ul{margin:6px 0 0;padding-left:18px;font-size:15px;display:grid;gap:6px}
-#openB{position:absolute;right:14px;bottom:12px;font-weight:600}
-#verdict{position:absolute;left:14px;bottom:12px;padding:6px 12px;border-radius:8px;background:var(--bg);font-weight:600;font-size:15px}
-aside{padding:18px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:16px;max-height:clamp(480px,74vh,780px);overflow-y:auto}
-.mix{display:flex;height:30px;margin:6px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden}.mix i{flex-basis:0;min-width:3px}
-#notes{display:grid;gap:10px}#notes h3{font-size:15px;font-weight:700}#notes p{font-size:15px}
+#where:empty{display:none}
+.phone body{padding:var(--safe-area-inset-top,env(safe-area-inset-top,0px)) var(--safe-area-inset-right,env(safe-area-inset-right,0px)) 0 var(--safe-area-inset-left,env(safe-area-inset-left,0px));-webkit-tap-highlight-color:transparent}
+header,.wrap,.band{width:100%;max-width:960px;margin-inline:auto;padding-inline:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:14px 10px}
+header h1{font-size:22px;white-space:nowrap}header .mut{font-size:13px;line-height:1.3}header .row{flex-wrap:nowrap;gap:6px}
+button{border-radius:999px;background:transparent}button.main{background:var(--acc);border-color:var(--acc)}
+header button{padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+#tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:10px}
+#tools button{padding:0 11px;font-size:13px;font-weight:600}#tools .row{gap:6px;flex-wrap:nowrap}
+.seg{display:flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.seg button{min-height:38px;border:0;color:var(--mut)}
+.seg [aria-pressed=true],#styles [aria-pressed=true],#filters [aria-pressed=true],.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#theory{padding:12px;margin-bottom:10px;display:grid;gap:10px}
+#theory .t{display:flex;align-items:center;gap:8px}#theory h2{font-size:16px;white-space:nowrap}#pageN{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.badge{padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap;background:#2a2a34;color:var(--ink)}
+.badge[data-v=great]{background:#34C759;color:#06210f}.badge[data-v=ok]{background:#1f6b43;color:#fff}.badge[data-v=bad]{background:#4a2620;color:#ffc4b5}.badge:empty{display:none}
+#palette{display:flex;height:22px;border-radius:8px;overflow:hidden}#palette i{flex:1}
+#styles{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#styles button{flex:none;min-height:40px;padding:0 13px;font-size:13px;font-weight:600}#styles button,#styleN,#ideaT{text-transform:capitalize}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+main h2{font-size:14px;margin-bottom:8px}main>*{padding:10px}
+#stage{--board:#3a3a46}
+.preview-stage{position:relative;aspect-ratio:9/18;width:100%;max-width:260px;margin:0 auto;border-radius:12px;overflow:hidden;background:var(--board);isolation:isolate}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+#doll{position:absolute;inset:0;cursor:pointer;transform-origin:50% 60%}
+#mannequin{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#garments{position:absolute;inset:0;z-index:1}
+/* category anchors: where each kind of clothing sits on the mannequin */
+.zone{position:absolute;left:50%;transform:translateX(-50%);aspect-ratio:1;pointer-events:none}
+.zone.hat{top:2%;width:28%}.zone.top{top:17%;width:78%}.zone.bottom{top:44%;width:52%}.zone.shoes{top:86%;width:42%}.zone.bag{top:46%;left:88%;width:30%}
+.garment{position:absolute;display:block;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+#verdict{position:relative;z-index:2;width:max-content;margin:-15px auto 0;text-transform:capitalize;box-shadow:0 0 0 3px var(--card)}
+#dots{display:flex;justify-content:center;margin-top:6px}#dots button{width:40px;min-height:40px;padding:0;border:0;display:grid;place-items:center}#dots i{width:20px;height:20px;border-radius:50%;border:2px solid #77778a}#dots [aria-pressed=true] i{border:3px solid var(--acc)}
+#layers{display:grid;gap:6px;position:relative}
+.lay{display:grid;grid-template-columns:28px 34px minmax(0,1fr) 30px;gap:0 5px;align-items:center;padding:4px 2px;border:1px solid var(--line);border-radius:12px;background:#24242c}
+.lay.sel{border-color:var(--acc)}.lay.held{position:relative;z-index:3;border-color:var(--acc);box-shadow:0 8px 18px #000a}
+.lay img{width:34px;height:40px;object-fit:contain;-webkit-user-drag:none}
+.lay button{border:0;padding:0;border-radius:8px}.lay .nm{text-align:left;font-weight:600;font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+.lay .grip{min-height:48px;color:var(--mut);letter-spacing:-5px;padding-right:5px;font-size:16px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.lay .off{color:var(--mut);font-size:20px}
+.lay .opt{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;padding:2px 6px 5px}.lay .chip{min-height:36px;padding:0 11px;font-size:12px;font-weight:600;border:1px solid #454554;border-radius:999px}
+.lay .opt label{flex:1 1 100%;font-size:12px;color:var(--mut)}
+#why{padding:0 14px}#why summary{min-height:48px;display:flex;align-items:center;font-weight:600;font-size:15px;cursor:pointer;list-style:none}#why summary::-webkit-details-marker{display:none}#why summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--mut)}#why[open] summary::after{content:"\2212"}#why[open]{padding-bottom:14px}
+#review{padding-bottom:12px;border-bottom:1px solid var(--line)}#review h3{font-size:17px}#review ul{margin:6px 0 0;padding-left:18px;font-size:15px;display:grid;gap:6px}
+.mix{display:flex;height:22px;margin:6px 0;border-radius:6px;overflow:hidden}.mix i{flex-basis:0;min-width:3px}
+#notes{display:grid;gap:12px}#notes h3{font-size:15px;font-weight:700}#notes p{font-size:15px}
 .sw{display:flex;gap:4px;margin:4px 0}.sw i{width:26px;height:26px;border-radius:5px;border:1px solid var(--line)}
-.lay{display:grid;grid-template-columns:48px 1fr auto;gap:8px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.lay.sel{background:var(--soft);margin-inline:-8px;padding-inline:8px}.lay img{width:48px;height:44px;object-fit:contain}
-.lay .nm{border:0;background:none;padding:0;text-align:left;font-weight:600;font-size:15px;line-height:1.25}
-.lay .ic{width:40px;padding:0;font-size:17px}.lay .opt{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.lay .opt button{font-size:14px;padding:0 11px}.lay .opt label{flex:1 1 130px;font-size:14px}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#closet{grid-area:closet;border-top:1px solid var(--line)}@media(max-width:640px){main{display:block}aside{border-left:0;border-top:1px solid var(--line);max-height:none}#stage{height:66vh;min-height:440px;display:flex;flex-direction:column}#tools{order:-1;position:static;padding:8px 10px;align-items:center}#tools .row{flex-wrap:nowrap;gap:6px}#tools .row button{padding:0 10px;font-size:14px}#dots button{width:30px}#cv{flex:1;height:0}h1{font-size:28px}}
+button[aria-pressed=true]{border-color:var(--acc)}
+#bar{position:sticky;bottom:0;z-index:5;margin-top:8px;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b))}
+#bar div{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:936px;margin:0 auto}#bar button{min-height:48px;font-weight:700}
+@media(max-width:399px){#tools button{padding:0 8px;font-size:12.5px}#tools,#tools .row{gap:4px}main{gap:6px}main>*{padding:8px}}
+@media(max-width:699px){.lay{grid-template-columns:24px 26px minmax(0,1fr) 24px;gap:0 3px}.lay img{width:26px}.lay .nm{font-size:11.8px;letter-spacing:-.01em}}
+@media(min-width:700px){.lay{grid-template-columns:36px 44px minmax(0,1fr) 40px}.lay .nm{font-size:15px}main>*{padding:14px}main h2{font-size:16px}}
 </style>
-<header><h1>My Closet</h1><div class="row"><span class="mut" id="where"></span><button id="bk">Backup</button><button class="main" id="add">Add clothes</button></div></header>
-<main><section id="stage" aria-label="Outfit board"><canvas id="cv" tabindex="0" aria-label="Outfit board. Tap a piece to select it."></canvas>
-<div id="tools"><div class="row"><button id="undo">Undo</button><button id="fit">Auto-layer</button><button id="clear">Clear</button></div><div id="dots" role="group" aria-label="Board color"></div></div>
-<div id="verdict" role="status"></div><button id="openB" hidden></button></section>
-<section class="band" id="closet"><div class="head"><h2>Your closet</h2><div class="row" id="filters"></div></div><p class="mut" style="margin-bottom:8px">Tap a piece to wear it or take it off. Tap its name to edit.</p><div class="strip" id="items"></div></section>
-<aside><div><h2>Layers, front to back</h2><p class="mut">Use the arrows to change what sits on top.</p><div id="layers" style="margin-top:8px"></div></div><div class="row"><button class="main" id="save">Save look</button><button id="pic" hidden>Download picture</button></div>
-<div id="notes"></div><button id="ask" hidden>Ask Claude for a second opinion</button><p id="claude" hidden style="white-space:pre-wrap;font-size:15px"></p>
-</aside></main>
+<header><div><h1>My Closet</h1><p class="mut" id="sub">Outfit builder</p><p class="mut" id="where" role="status"></p></div><div class="row"><button id="bk">Backup</button><button class="main" id="add">+ Add Clothes</button></div></header>
+<div class="wrap">
+<div id="tools"><div class="row"><button id="undo">Undo</button><button id="fit">Auto-layer</button><button id="clear">Clear</button></div><div class="seg" role="group" aria-label="Preview style"><button id="viewF" aria-pressed="true">Flat</button><button id="viewM" aria-pressed="false">Mannequin</button></div></div>
+<section id="theory" class="card" aria-label="Color theory"><div class="t"><h2 id="styleN"></h2><span class="mut" id="pageN"></span><span class="badge" id="pct"></span></div><div id="palette" aria-hidden="true"></div><nav id="styles" aria-label="Style"></nav></section>
+<main><section id="stage" class="card" aria-label="Outfit preview"><h2>Outfit Preview</h2>
+<div class="preview-stage"><canvas id="cv" tabindex="0" aria-label="Outfit preview. Tap a piece to select it."></canvas>
+<div id="doll" hidden><svg id="mannequin" viewBox="0 0 100 200" aria-hidden="true"><defs><linearGradient id="mqA" x1="0" x2="1"><stop offset="0" stop-color="#7f8290"/><stop offset=".38" stop-color="#b9bcc8"/><stop offset=".62" stop-color="#a9acb9"/><stop offset="1" stop-color="#6d707d"/></linearGradient></defs>
+<g id="mqS" fill="url(#mqA)"><path d="M37 41C31 43 28.5 50 27 59L20 90C18.5 95 17 101 19 103.5C21 105.5 24 103 25 98L36 66Z"/><path d="M63 41C69 43 71.5 50 73 59L80 90C81.5 95 83 101 81 103.5C79 105.5 76 103 75 98L64 66Z"/><path d="M45.5 26H54.5V35C55.5 39.5 60 41.5 64.5 43C68.5 45 69 49 68 55C67 63 66 70 66 77C66 84 68.5 90 68.5 97C68.5 112 66 128 64.5 142C63.5 156 62.5 170 61.5 183C62 187 65.5 190 65.5 192.5C65.5 194 63 194.5 60 194.5C56 194.5 54.5 193.5 54.5 191C54.5 173 52.5 150 51.5 130L50 108L48.5 130C47.5 150 45.5 173 45.5 191C45.5 193.5 44 194.5 40 194.5C37 194.5 34.5 194 34.5 192.5C34.5 190 38 187 38.5 183C37.5 170 36.5 156 35.5 142C34 128 31.5 112 31.5 97C31.5 90 34 84 34 77C34 70 33 63 32 55C31 49 31.5 45 35.5 43C40 41.5 44.5 39.5 45.5 35Z"/><ellipse cx="50" cy="18" rx="8.3" ry="11.2"/></g></svg><div id="garments"></div></div>
+</div><div id="verdict" class="badge" role="status"></div><div id="dots" role="group" aria-label="Preview background"></div></section>
+<aside class="card" aria-label="Layers"><h2>Layers, Front to Back</h2><div id="layers"></div></aside></main>
+</div>
 <style>
-.band{padding:22px max(16px,2.5vw)}.band+.band{border-top:1px solid var(--line)}
-.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px;margin-inline:-4px;scrollbar-width:thin}
-#closet{background:var(--soft)}#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));overflow:visible}#items .it{width:auto}@media(max-width:640px){#items{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:104px;overflow-x:auto}#items .pick{height:100px}#items .it img{max-height:82px}#filters button{padding:0 11px;font-size:14px}}
-.it{flex:none;width:132px;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.it .pick{width:100%;height:122px;padding:8px;background:#d3d2cd;border-color:transparent;display:grid;place-items:center}.it .pick[aria-pressed=true]{border:3px solid var(--acc);background:#d3d2cd}
-.it img{max-width:100%;max-height:104px;pointer-events:none}.it .ed{width:100%;min-height:44px;padding:4px 2px;border:0;background:none;text-align:left;font-size:14px;line-height:1.25}.it .ed:hover{text-decoration:underline}
-.idea{flex:none;width:168px}.idea .go{width:100%;height:210px;padding:0;overflow:hidden;background:#d3d2cd}.idea canvas{width:100%;height:100%;display:block}.idea p{font-size:14px;line-height:1.3;margin-top:6px}
+.band{padding-block:16px}.band h2{font-size:17px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:3px 0 8px;scrollbar-width:none}
+#filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin-bottom:8px}#filters button{flex:none;min-height:40px;padding:0 13px;font-size:13px;font-weight:600}
+.it{flex:none;width:92px}
+.it .pick{width:100%;height:96px;padding:6px;border-radius:14px;background:var(--tile);border:2px solid transparent;display:grid;place-items:center}.it .pick[aria-pressed=true]{border-color:var(--acc)}
+.it img{max-width:100%;max-height:80px;pointer-events:none}.it .ed{width:100%;min-height:44px;padding:4px 2px;border:0;border-radius:8px;text-align:left;font-size:13px;line-height:1.25;color:var(--mut)}
+.idea{flex:none;width:148px}.idea .go{width:100%;height:185px;padding:0;overflow:hidden;border-radius:14px;background:var(--tile)}.idea canvas{width:100%;height:100%;display:block}.idea p{font-size:13px;line-height:1.3;margin-top:6px;color:var(--mut)}
 dialog{width:min(720px,calc(100vw - 24px));max-height:92vh;border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
 #ed{display:grid;grid-template-columns:1fr 1fr;gap:18px}#ed fieldset{border:0;margin:0;padding:0;display:grid;gap:10px;align-content:start}#ed label{font-size:14px;display:grid;gap:3px}#ed label.ck{display:flex;align-items:center;gap:8px;min-height:36px}.ck input{width:20px;height:20px;accent-color:var(--acc)}
 #pv{width:100%;aspect-ratio:1;border-radius:8px;background:repeating-conic-gradient(#d8d7d2 0 25%,#bdbcb6 0 50%) 0 0/24px 24px}
 @media(max-width:560px){#ed{grid-template-columns:minmax(0,1fr)}#pv{max-height:240px;object-fit:contain}}
 </style>
+<section class="band" id="closet"><h2 style="margin-bottom:10px">Your Closet</h2><div class="row" id="filters"></div><p class="mut" style="margin-bottom:6px;font-size:13px">Tap a piece to wear it or take it off. Tap its name to edit.</p><div class="strip" id="items"></div></section>
+<div class="wrap"><details id="why" class="card"><summary>Why this score</summary><div id="notes"></div><button id="ask" style="margin-top:12px" hidden>Ask Claude for a second opinion</button><p id="claude" hidden style="white-space:pre-wrap;font-size:15px"></p></details></div>
 <section class="band"><div class="head"><h2 id="ideaT">Outfit ideas</h2><label class="row" id="useL"><span class="ck row"><input type="checkbox" id="use"> Only with the selected piece</span></label></div><div class="strip" id="ideas"></div></section>
 <section class="band"><div class="head"><h2>Saved looks</h2></div><div class="strip" id="looks"></div></section>
+<footer id="bar"><div><button class="main" id="save">Save Look</button><button id="pic">Share Look</button></div></footer>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <dialog id="dlg" aria-labelledby="dlgT"><div class="head"><h2 id="dlgT">Add a piece</h2><button class="quiet" id="dx">Cancel</button></div>
 <div id="ed"><div><div class="row" id="tabs" role="group" aria-label="Which photo" style="margin-bottom:8px" hidden><button id="tabC" aria-pressed="true">Closed photo</button><button id="tabO" aria-pressed="false">Open photo</button></div><canvas id="pv" width="480" height="480"></canvas><label id="tolL" style="margin-top:8px">Background removal strength<input type="range" id="tol" min="1" max="90" value="14"></label><p class="mut" id="tip">Black clothes cut out better on a white background.</p><p class="mut" id="opT" style="margin-top:8px" hidden></p><button class="main" id="addP" style="margin-top:8px" hidden>Add open photo</button><div id="opB" hidden><label>Brush size<input type="range" id="brush" min="1" max="12" value="4"></label><div class="row"><button id="unrub">Undo brush</button><button class="quiet" id="rmO">Remove open photo</button></div></div><button class="quiet" id="swap" hidden>This is the open photo</button><input type="file" id="file2" accept="image/*" hidden></div>
@@ -76,4 +112,4 @@ dialog{width:min(720px,calc(100vw - 24px));max-height:92vh;border:0;border-radiu
 <dialog id="bkD" aria-labelledby="bkT"><div class="head"><h2 id="bkT">Backup</h2><button class="quiet" id="bkX">Close</button></div>
 <p>Your closet is saved on this phone, not on a server. If the phone is lost or the app is deleted, the closet goes with it. A backup puts everything in one file.</p><p class="mut" id="bkW" style="margin:8px 0 14px"></p>
 <div class="row"><button class="main" id="bkOut">Make a backup</button><button id="bkIn">Restore from a file</button></div><p id="bkM" role="status" style="margin-top:12px"></p><input type="file" id="bkF" accept=".json,application/json,application/octet-stream,text/plain" hidden></dialog>
-<script src="vendor/capacitor.js"></script><script src="palettes.js"></script><script src="app.js"></script></body></html>
+<script src="vendor/capacitor.js"></script><script src="styles.js"></script><script src="palettes.js"></script><script src="app.js"></script></body></html>

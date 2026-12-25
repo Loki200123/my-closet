@@ -25,12 +25,21 @@ const js = async e => { const d = await send('Runtime.evaluate', { expression: `
 const ok = (name, pass, more = '') => { console.log(`${pass ? 'PASS' : 'FAIL'}  ${name} ${more}`); if (!pass) process.exitCode = 1; };
 const start = async () => { sh(`adb shell am start -W -n ${ID}/.MainActivity`); await connect(); await js(`for(let i=0;i<80&&!document.querySelector('.pick');i++)await wait(250);await wait(1500)`); };
 try {
+  sh('adb shell settings put global hide_error_dialogs 1'); // the emulator's own launcher can hang, and its "not responding" box would swallow the back key
   sh('adb install -r my-closet.apk'); await start();
   ok('opens with the closet', (await js(`return document.querySelectorAll('.pick').length`)) >= 15);
   console.log('INFO ', await js(`return navigator.userAgent+' | '+innerWidth+'x'+innerHeight+' | top inset '+getComputedStyle(document.body).paddingTop+' | overflow '+(document.documentElement.scrollWidth-innerWidth)`));
   ok('native plugins are ready', await js(`return document.documentElement.classList.contains('phone')&&!$('pic').hidden`));
   shot('1-open');
-  ok('tapping wears a piece and the layer arrows move it', await js(`const names=()=>[...document.querySelectorAll('#layers .nm')].map(e=>e.textContent),tap=()=>document.querySelector('[data-id=s-leather]').click();tap();const a=names();document.querySelector('#layers [title="Move back"]').click();const b=names();tap();return a[0]==='Black leather jacket'&&b[1]===a[0]&&b[0]===a[1]&&!names().includes(a[0])`));
+  ok('tapping a piece wears it', await js(`document.querySelector('.pick[data-id=s-leather]').click();await wait(300);return document.querySelector('#layers .nm').textContent==='Black leather jacket'`));
+  await js(`$('viewM').click();await wait(500)`);
+  ok('the mannequin wears the outfit', await js(`return !$('doll').hidden&&document.querySelectorAll('.garment').length>=4`)); shot('1b-mannequin');
+  // a real finger drag on the handle, so touch-action and pointer events are tested in the WebView
+  const g = await js(`const g=document.querySelector('#layers .grip');g.scrollIntoView({block:'center'});await wait(400);const r=g.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]`);
+  const touch = (type, y) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: g[0], y }] });
+  await touch('touchStart', g[1]); for (let k = 1; k <= 12; k++) { await touch('touchMove', g[1] + k * 6); await wait(20); } await touch('touchEnd'); await wait(400);
+  ok('dragging a layer moves it back and saves', await js(`return document.querySelectorAll('#layers .nm')[1].textContent==='Black leather jacket'&&JSON.parse(localStorage.getItem('fb-board')).at(-2).id==='s-leather'`));
+  await js(`$('viewF').click();document.querySelector('[data-id=s-leather].pick').click();await wait(300)`);
   await js(`const b=await(await fetch('jeans.webp')).blob(),t=new DataTransfer();t.items.add(new File([b],'test.webp',{type:'image/webp'}));$('file').files=t.files;$('file').dispatchEvent(new Event('change'));for(let i=0;i<60&&!$('dlg').open;i++)await wait(200);await wait(900)`);
   shot('2-add'); ok('a new photo opens in the editor', await js(`return $('dlg').open&&!$('ok').disabled`));
   await js(`$('fn').value='Phone test pants';$('ok').click();await wait(1500)`);

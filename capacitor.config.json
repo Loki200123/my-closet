@@ -2,5 +2,12 @@
   "appId": "com.klein.mycloset",
   "appName": "My Closet",
   "webDir": "www",
-  "android": { "backgroundColor": "#ffffff" }
+  "android": {
+    "backgroundColor": "#121216"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
 }

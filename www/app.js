@@ -20,7 +20,8 @@ const SEED=[{id:'s-polo',src:'polo.webp',name:'Cream ribbed polo',kind:'polo',fi
 {id:'s-olive',src:'olive.webp',name:'Olive double-knee pants',kind:'pants',sleeve:'none',pattern:'solid',collar:false,cw:.3,opens:false},
 {id:'s-cargo',src:'cargo.webp',name:'Black cargo pants',kind:'pants',sleeve:'none',pattern:'solid',collar:false,cw:.3,opens:false},
 {id:'s-blue',src:'bluejeans.webp',name:'Blue wide jeans',kind:'pants',sleeve:'none',pattern:'solid',collar:false,cw:.3,opens:false}];
-let items=[],looks=[],board=ls.get('fb-board',null)||[{id:'s-jeans'},{id:'s-polo'},{id:'s-knit'}],ground=ls.get('fb-ground','#d3d2cd'),sel=null,filter='all',hist=[];
+let items=[],looks=[],board=ls.get('fb-board',null)||[{id:'s-jeans'},{id:'s-polo'},{id:'s-knit'}],style=ls.get('fb-style',0),view2=ls.get('fb-view','flat'),ground=ls.get('fb-ground','#3a3a46'),sel=null,filter='all',hist=[];
+if(!STYLES[style])style=0;
 const by=id=>items.find(i=>i.id===id);
 
 /* ---------- colour ---------- */
@@ -117,9 +118,9 @@ function pieces(b){setHat(b);const R=resolve(b),out=[];R.forEach((o,i)=>{const g
 function view(b,W,H){setHat(b);const L=b.map(p=>by(p.id)).filter(Boolean),low=L.some(i=>['bottom','shoes'].includes(grp(i))),hat=L.some(i=>i.kind==='hat'),y0=hat?hatBase-140:L.some(i=>i.kind==='hoodie')?25:low?120:85,y1=low?1310:800,s=Math.min(W/(resolve(b).some(o=>o.sleeves)?820:low?700:600),H/(y1-y0));return{s,x:W/2-CX*s,y:(H-(y1-y0)*s)/2-y0*s,low}}
 function draw(cv,b,o={}){const W=cv.width,H=cv.height,x=cv.getContext('2d'),v=view(b,W,H);x.setTransform(1,0,0,1,0,0);x.fillStyle=o.bg||ground;x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';
  const dark=lch(o.bg||ground).L<.5;x.setTransform(v.s,0,0,v.s,v.x,v.y);
- if(o.ghost&&!v.low){x.save();x.strokeStyle=x.fillStyle=dark?'#ffffff70':'#00000055';x.lineWidth=2.5;x.setLineDash([9,9]);x.beginPath();x.moveTo(385,520);x.lineTo(615,520);x.lineTo(655,1230);x.lineTo(525,1230);x.lineTo(500,690);x.lineTo(475,1230);x.lineTo(345,1230);x.closePath();x.stroke();x.font='600 21px "Schibsted Grotesk",sans-serif';x.textAlign='center';if(!L0(b))x.fillText('Tap clothes to wear them',500,330);x.fillText('Add pants',500,678);x.restore()}
+ if(o.ghost&&!v.low){x.save();x.strokeStyle=x.fillStyle=dark?'#ffffff70':'#00000055';x.lineWidth=2.5;x.setLineDash([9,9]);x.beginPath();x.moveTo(385,520);x.lineTo(615,520);x.lineTo(655,1230);x.lineTo(525,1230);x.lineTo(500,690);x.lineTo(475,1230);x.lineTo(345,1230);x.closePath();x.stroke();x.font='600 21px "Schibsted Grotesk",sans-serif';x.textAlign='center';x.fillText('Add pants',500,678);x.restore()}
  for(const q of pieces(b)){x.save();const f=v.s;if(q.hole){const pth=()=>{x.beginPath();q.hole.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath()};pth();x.clip();x.shadowColor='#000a';x.shadowBlur=9*f;x.shadowOffsetY=2*f;x.drawImage(q.c,q.x,q.y,q.w,q.h);x.shadowColor='#000';x.shadowBlur=8*f;x.shadowOffsetY=0;x.strokeStyle='#0006';x.lineWidth=2;pth();x.stroke();x.restore();continue}x.shadowColor=q.soft?'#0005':'#0000004d';x.shadowBlur=(q.soft?7:16)*f;x.shadowOffsetY=(q.soft?2:7)*f;if(q.r){const py=q.py??q.y+30;x.translate(q.px,py);x.rotate(q.r);x.translate(-q.px,-py)}x.drawImage(q.c,q.x,q.y,q.w,q.h);x.restore()}
- if(o.sel&&by(o.sel)){const p=b.find(p=>p.id===o.sel);if(p){let g=place(by(o.sel),p);if(by(o.sel).cv2&&resolve(b).find(q=>q.p===p)?.open)g=openPlace(by(o.sel),g);x.strokeStyle=dark?'#91a9ff':'#2246b5';x.lineWidth=2/v.s*devicePixelRatio;x.setLineDash([]);x.strokeRect(g.x-6,g.y-6,g.w+12,g.h+12)}}return v}
+ if(o.sel&&by(o.sel)){const p=b.find(p=>p.id===o.sel);if(p){let g=place(by(o.sel),p);if(by(o.sel).cv2&&resolve(b).find(q=>q.p===p)?.open)g=openPlace(by(o.sel),g);x.strokeStyle=dark?'#9ba4ff':'#2246b5';x.lineWidth=2/v.s*devicePixelRatio;x.setLineDash([]);x.strokeRect(g.x-6,g.y-6,g.w+12,g.h+12)}}return v}
 const L0=b=>b.some(p=>by(p.id));
 
 /* ---------- styling rules ---------- */
@@ -136,6 +137,8 @@ function pair(a,b){const A=main(a),B=main(b),x=lch(A),y=lch(B),na=neutral(A),nb=
  if(echo(a,b)||echo(b,a)){s=Math.min(1,s+.12);w+=', and one piece picks up a color in the other'}
  const bk=booked(A,B);if(bk){s=Math.min(1,Math.max(s,.8)+.05);w+=`. Your color dictionary pairs them too, on the ${bk} page`}
  if(a.pattern==='print'&&b.pattern==='print')s-=.35;return{s,w}}
+const S=()=>STYLES[style];
+function suit(i,st=S()){let s=.5;const g=grp(i);const d=Math.min(...st.p.map(c=>dist(c,main(i))));s+=d<.09?.25:d<.17?.1:-.12;if(g==='top'){s+=st.k.includes(i.kind)?.15:-.08}if(g==='top'||g==='bottom')s+=st.fit.includes(i.fit)?.12:-.06;if(i.pattern==='print')s+=(st.pat-.5)*.4;return s}
 // ---- honest review: start from full marks, take points off for each real problem, and say what it is
 let votes={};const setKey=L=>L.map(i=>i.id).sort().join('+'),shiny=i=>i.pattern==='shiny'||/leather|patent|satin/i.test(i.name)&&grp(i)==='top';
 const levels=[[.93,'Great match'],[.75,'Works'],[.6,'Not quite'],[-9,'Does not match']],level=s=>levels.find(l=>s>=l[0])[1];
@@ -144,7 +147,7 @@ const guessShare=L=>{const T=L.filter(i=>grp(i)==='top'),w=L.map(i=>{const g=grp
 function realShare(b,L){const W=140,H=180,c=el('canvas',{width:W,height:H}),x=c.getContext('2d',{willReadFrequently:true}),v=view(b,W,H);x.imageSmoothingEnabled=false;x.setTransform(v.s,0,0,v.s,v.x,v.y);
  for(const q of pieces(b)){const n=L.indexOf(q.o.it);if(n<0)continue;const w=Math.max(1,Math.ceil(q.w*v.s)),h=Math.max(1,Math.ceil(q.h*v.s)),t=el('canvas',{width:w,height:h}),y=t.getContext('2d');y.drawImage(q.c,0,0,w,h);y.globalCompositeOperation='source-in';y.fillStyle=`rgb(${(n+1)*20},0,0)`;y.fillRect(0,0,w,h);x.save();if(q.hole){x.beginPath();q.hole.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.clip()}if(q.r){const py=q.py??q.y+30;x.translate(q.px,py);x.rotate(q.r);x.translate(-q.px,-py)}x.drawImage(t,q.x,q.y,q.w,q.h);x.restore()}
  const d=x.getImageData(0,0,W,H).data,N=L.map(()=>0);let t=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200){const n=Math.round(d[i]/20)-1;if(n>=0&&n<N.length)N[n]++,t++}return t?N.map(n=>n/t):guessShare(L)}
-function rate(b,plain,real){const L=b.map(p=>by(p.id)).filter(Boolean),T=L.filter(i=>grp(i)==='top'),bad=[],good=[];if(!L.length)return{s:0,L,T,bad,good};
+function rate(b,plain,real){const L=b.map(p=>by(p.id)).filter(Boolean),T=L.filter(i=>grp(i)==='top'),st=S(),bad=[],good=[];if(!L.length)return{s:0,L,T,bad,good};
  const sh=real?realShare(b,L):guessShare(L),X=L.map((i,n)=>({i,a:sh[n],...lch(main(i))})),nm=x=>x.i.name.replace(/^./,c=>c.toLowerCase()),no=(p,why,fix)=>bad.push({p,why,fix}),yes=(p,why)=>good.push({p,why});
  const strong=X.filter(x=>x.C>=.07&&!neutral(main(x.i))),small=x=>['extra','shoes'].includes(grp(x.i)),vivid=strong.filter(x=>!small(x)),accent=strong.filter(small),denim=x=>x.h>225&&x.h<275&&x.C<.09,muted=X.filter(x=>x.C>=.022&&x.C<.07&&x.L>.42&&x.L<.8&&!denim(x)&&grp(x.i)!=='extra'),light=X.filter(x=>x.L>=.8&&grp(x.i)!=='extra'),dark=X.filter(x=>x.L<.42&&x.C<.02);
  if(L.length>1){
@@ -167,6 +170,8 @@ function rate(b,plain,real){const L=b.map(p=>by(p.id)).filter(Boolean),T=L.filte
  // fit
  const B=L.find(i=>grp(i)==='bottom'),top=T.at(-1);if(B&&top){if(top.fit==='slim'&&B.fit==='slim')no(.1,'Slim on slim looks tight all over.','Loosen one of them.');if(top.fit==='baggy'&&B.leg==='flare')no(.08,'An oversized top hides the shape of flared pants.','Go shorter or slimmer on top.')}
  if(T.length>1&&!lb)yes(.03,'layers that sit well together');
+ // style
+ const sv=L.reduce((a,i)=>a+suit(i),0)/L.length,odd=[...L].sort((a,b)=>suit(a)-suit(b))[0];if(L.length>1&&sv<.78)no(Math.min(.24,(.78-sv)*.8),`${odd.name} is not very ${st.n}.`,'Pick another style, or swap that piece.');if(L.length>1&&sv>.82)yes(.04,`pieces that fit ${st.n}`);
  bad.sort((a,b)=>b.p-a.p);let v=.88-bad.reduce((a,x)=>a+x.p,0)+Math.min(.12,good.reduce((a,x)=>a+x.p,0));const V=votes[setKey(L)];
  if(!plain&&Object.keys(votes).length){let n=0;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)n+=liked(L[i].id,L[j].id);v+=Math.max(-.12,Math.min(.12,n));if(V)v=V>0?1.05:.3}
  return{sh,s:Math.min(plain||!V?1:1.05,v),L,T,bad,good,lb,vote:V}}
@@ -179,9 +184,9 @@ function better(L){const now=rate(L.map(i=>({id:i.id})),0).s;let best=null;const
  return best&&best.s>now+.05?best:null}
 const thick=(a,b)=>rank(a)>=30&&rank(a)>rank(b);
 const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
-function notes(){const N=$('notes'),r=rate(board,0,1),{L,T}=r;N.replaceChildren();const add=(h,t,sw)=>N.append(el('div',{},el('h3',{textContent:h}),sw?el('div',{className:'sw'},...sw.map(c=>{const i=el('i',{title:cname(c)});i.style.background=c;return i})):null,el('p',{textContent:t})));
+function notes(){const N=$('notes'),r=rate(board,0,1);theory(r);const {L,T}=r;N.replaceChildren();const add=(h,t,sw)=>N.append(el('div',{},el('h3',{textContent:h}),sw?el('div',{className:'sw'},...sw.map(c=>{const i=el('i',{title:cname(c)});i.style.background=c;return i})):null,el('p',{textContent:t})));
  if(!L.length){$('verdict').textContent='Empty board';add('Start an outfit','Tap a top and some pants in your closet.');return}
- const lv=L.length<2?'Add another piece':r.vote>0?'You like this one':r.vote<0?'You said no to this':r.lb?'Fix the layering':level(r.s);$('verdict').textContent=lv;$('verdict').dataset.v=L.length<2?'':r.s>=.75?'ok':'bad';
+ const lv=L.length<2?'Add another piece':r.vote>0?'You like this one':r.vote<0?'You said no to this':r.lb?'Fix the layering':level(r.s);$('verdict').textContent=lv;$('verdict').dataset.v=L.length<2?'':r.s>=.93?'great':r.s>=.75?'ok':'bad';
  const cols=[...new Map(L.map(i=>[cname(main(i)),main(i)])).values()];let t;
  if(L.length>1){const box=el('div',{id:'review'},el('h3',{textContent:{'Great match':'This works well','Works':r.bad.some(x=>x.p>=.05)?'This works, with a note':'This works','Not quite':'Honestly, not quite','Does not match':'Honestly, this does not match','Fix the layering':'The layering is off','You like this one':'You like this one','You said no to this':'You said no to this'}[lv]}));
   const real=r.bad.filter(x=>x.p>=.05);if(real.length)box.append(el('ul',{},...real.slice(0,3).map(x=>el('li',{textContent:x.why+(x.fix?' '+x.fix:'')}))));else box.append(el('p',{textContent:r.good.length?`It has ${join(r.good.map(x=>x.why))}.`:'Nothing clashes. It is safe, not exciting.'}));
@@ -198,6 +203,10 @@ function notes(){const N=$('notes'),r=rate(board,0,1),{L,T}=r;N.replaceChildren(
  else{const s=[];R.forEach((o,i)=>{const n=R[i+1];if(o.out)s.push(hd(o.cover.it)?(R.find(z=>z.p===o.cover.p)?.open?`${o.it.name} shows under the open hoodie.`:`Collar of the ${o.it.name} shows inside the hood.`):`${hd(o.it)?'Hood':'Collar'} of the ${o.it.name} sits outside the ${o.cover.it.name}.`);if(o.open)s.push(`${o.it.name} is worn open.`);else if(o.it.kind==='jacket'&&o.canOpen)s.push(`${o.it.name} is worn closed, so it hides what is under it. Tap Worn open to show the layers.`);if(n){if(o.it.collar&&n.it.collar&&n.it.kind!=='jacket')s.push(`Two collars fight. Swap the ${o.it.name} for a plain tee.`);if(o.sleeves?.p===n.p)s.push(`Long sleeves show under the ${n.it.name}.`);if(thick(o.it,n.it))s.push(`The ${o.it.name} is thick, so it can bunch up under the ${n.it.name}. A thin long sleeve sits flatter.`);if(o.it.pattern==='print'&&!o.open&&!n.it.opens)s.push(`Only let the collar and a bit of hem of the ${o.it.name} show.`)}});t=s.join(' ')||'Light to heavy, so it will sit well.'}
  add('Layering',t);
  const miss=[];if(!B)miss.push('pants');if(!L.some(i=>grp(i)==='shoes'))miss.push('shoes');if(miss.length)add('To finish it','Add '+join(miss)+'.')}
+// Color Theory card: the chosen style, its match, and the color dictionary page nearest to the outfit and the style
+function theory(r){const st=S(),two=r.L.length>1,c=r.L.map(main),P=(c.length?match(c,.09):[]).filter(m=>m.n===Math.max(...match(c,.09).map(q=>q.n))),far=m=>PALETTES[m.i].c.reduce((a,h)=>a+Math.min(...st.p.map(q=>dist(q,h))),0)/PALETTES[m.i].c.length,best=P.map(m=>[m,far(m)+m.e]).sort((a,b)=>a[1]-b[1])[0]?.[0],pg=best&&PALETTES[best.i];
+ $('styleN').textContent=st.n;$('pageN').textContent=pg?pg.n+' palette':'';$('pct').hidden=!two;$('pct').textContent=Math.round(Math.max(0,Math.min(1,r.s))*100)+'% match';$('pct').dataset.v=r.s>=.93?'great':r.s>=.75?'ok':'bad';
+ $('palette').replaceChildren(...(pg?pg.c:st.p).map(h=>{const i=el('i',{title:cname(h)});i.style.background=h;return i}))}
 function dict(L){const cols=[...new Set(L.map(main))],M=match(cols,.085),box=el('div',{},el('h3',{textContent:'From your color dictionary'})),seen=new Set();let k=0;
  const has=m=>items.some(i=>!L.includes(i)&&PALETTES[m.i].c.some((c,j)=>!m.used.has(j)&&close(c,main(i))));M.forEach(m=>m.own=has(m));M.sort((a,b)=>b.n-a.n||b.own-a.own||a.e-b.e);
  for(const m of M){if(seen.has(PALETTES[m.i].n))continue;if(k>2||m.n<Math.min(2,cols.length)&&k)break;const P=PALETTES[m.i],rest=P.c.filter((c,j)=>!m.used.has(j)),names=[...new Set(rest.map(cname))].filter(n=>!cols.some(c=>cname(c)===n)),key=names.join();if(!names.length||seen.has(key))continue;seen.add(key);seen.add(P.n);k++;
@@ -205,7 +214,7 @@ function dict(L){const cols=[...new Set(L.map(main))],M=match(cols,.085),box=el(
   box.append(el('div',{className:'sw'},...P.c.map(c=>{const i=el('i',{title:cname(c)});i.style.background=c;return i})),el('p',{textContent:`${P.n} page: add ${names.length>1?names.slice(0,-1).join(', ')+' or '+names.at(-1):names[0]}.${own?` Your ${own.name} fits.`:''}`}))}
  if(!k)box.append(el('p',{textContent:'No page has a color close enough to these.'}));$('notes').append(box)}
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-function ideas(){const A=items.filter(i=>i.cv),must=$('use').checked&&sel?sel:null,g=n=>A.filter(i=>grp(i)===n).sort((a,b)=>(b.id===must)-(a.id===must)).slice(0,20),T=g('top').sort((a,b)=>rank(a)-rank(b));let C=[];
+function ideas(){const A=items.filter(i=>i.cv),must=$('use').checked&&sel?sel:null,g=n=>A.filter(i=>grp(i)===n).sort((a,b)=>(b.id===must)-(a.id===must)||suit(b)-suit(a)).slice(0,20),T=g('top').sort((a,b)=>rank(a)-rank(b));let C=[];
  const ok=(a,b)=>rank(a)<rank(b);for(let i=0;i<T.length;i++){C.push([T[i]]);for(let j=0;j<T.length;j++)if(ok(T[i],T[j])){C.push([T[i],T[j]]);for(const k of T)if(ok(T[j],k)&&rank(k)===40)C.push([T[i],T[j],k])}}
  const sc=l=>rate(l.map(i=>({id:i.id}))).s,topn=(l,n)=>l.map(x=>[x,sc(x)]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
  const mt=must&&by(must);if(mt&&grp(mt)==='top')C=C.filter(l=>l.includes(mt));C=topn(C,40);
@@ -213,24 +222,47 @@ function ideas(){const A=items.filter(i=>i.cv),must=$('use').checked&&sel?sel:nu
  if(mt&&grp(mt)==='extra')C=C.map(c=>[...c,mt]);
  const pool=C.map(c=>[c,sc(c)]).filter(c=>c[1]>=.75),used={},out=[];while(pool.length&&out.length<8){let bi=0,bs=-9;pool.forEach((c,i)=>{const v=c[1]-c[0].reduce((n,x)=>n+(used[x.id]||0)*(must===x.id?0:.035),0)-(c[0].length<3?.02:0);if(v>bs)bs=v,bi=i});const c=pool.splice(bi,1)[0][0];c.forEach(x=>used[x.id]=(used[x.id]||0)+1);out.push(c)}const H=g('extra').filter(i=>i.kind==='hat'),hu={};if(H.length&&!(mt&&grp(mt)==='extra')){let n=0;out.forEach(c=>{if(c.some(i=>i.kind==='hoodie')||n++%2)return;const o=H.map(h=>[h,sc([...c,h])-(hu[h.id]||0)*.2,sc([...c,h])]).sort((p,q)=>q[1]-p[1])[0];if(o[2]>=sc(c)-.02&&o[2]>=.75)c.push(o[0]),hu[o[0].id]=(hu[o[0].id]||0)+1})}return out.map(c=>[c,sc(c)]).sort((p,q)=>q[1]-p[1]).map(c=>c[0])}
 
+/* ---------- mannequin ---------- */
+// Each zone is a CSS box on the .preview-stage (see .zone rules). f = how many board units fill that box, x/y = the board point at its top centre.
+const ZONE={hat:{f:200},top:{f:567,x:CX,y:NECK},bottom:{f:417,x:CX,y:505},shoes:{f:270,x:CX,y:1140},bag:{f:210,x:CX+295,y:600}},zoneOf=i=>i.kind==='hat'||i.kind==='bag'?i.kind:grp(i);
+// what to draw, back to front. The order comes from the Layers list only.
+function dolls(b){return pieces(b).map(q=>{const z=zoneOf(q.o.it),Z=ZONE[z],y0=z==='hat'?hatBase-125:Z.y,x0=Z.x??CX,pc=v=>v/Z.f*100;return{q,z,l:50+pc(q.x-x0),t:pc(q.y-y0),w:pc(q.w),h:pc(q.h),r:q.r,ox:(q.px-q.x)/q.w*100,oy:((q.py??q.y+30)-q.y)/q.h*100,hole:q.hole?.map(([x,y])=>[(x-q.x)/q.w*100,(y-q.y)/q.h*100])}})}
+// sleeves laid out very wide would leave the frame, so the whole figure steps back a little
+const ZW={hat:28,top:78,bottom:52,shoes:42,bag:30},stepBack=D=>D.some(g=>g.q.o.sleeves)?.85:Math.min(1,49/Math.max(49,...D.filter(g=>g.z!=='bag').map(g=>{const k=ZW[g.z]/100;return Math.max((50-g.l)*k,(g.l+g.w-50)*k)})));
+const copies=new WeakMap(),copyOf=c=>{let d=copies.get(c);if(!d){const k=Math.min(1,560/Math.max(c.width,c.height));d=el('canvas',{width:Math.max(1,Math.round(c.width*k)),height:Math.max(1,Math.round(c.height*k))});const x=d.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,d.width,d.height);copies.set(c,d)}return d};
+function dress(){const D=dolls(board);$('doll').style.transform=`scale(${stepBack(D)})`;$('garments').replaceChildren(...D.map((g,i)=>{const c=copyOf(g.q.c);c.className='garment';c.style.cssText=`left:${g.l}%;top:${g.t}%;width:${g.w}%;height:${g.h}%;`+(g.r?`transform:rotate(${g.r}rad);transform-origin:${g.ox}% ${g.oy}%;`:'')+(g.hole?`clip-path:polygon(${g.hole.map(p=>p.map(v=>v.toFixed(2)+'%').join(' ')).join()});`:'');const z=el('div',{className:'zone '+g.z},c);z.style.zIndex=i+1;z.dataset.id=g.q.o.p.id;return z}))}
+// the same picture on a canvas, for sharing
+async function drawDoll(cv,b){const x=cv.getContext('2d'),D=dolls(b),H=cv.height*.94*stepBack(D),W=H/2,X=(cv.width-W)/2,Y=(cv.height-H)/2,A={hat:[.02,.5,.28],top:[.17,.5,.78],bottom:[.44,.5,.52],shoes:[.86,.5,.42],bag:[.46,.88,.3]};x.fillStyle=ground;x.fillRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';
+ const svg=$('mannequin').cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width',Math.round(W));svg.setAttribute('height',Math.round(H));const m=el('img',{src:'data:image/svg+xml,'+encodeURIComponent(svg.outerHTML)});await m.decode();x.drawImage(m,X,Y,W,H);
+ for(const g of D){const[t,l,w]=A[g.z],zw=w*W,zx=X+l*W-zw/2,zy=Y+t*H,gx=zx+g.l/100*zw,gy=zy+g.t/100*zw,gw=g.w/100*zw,gh=g.h/100*zw;x.save();if(g.hole){x.beginPath();g.hole.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](gx+a/100*gw,gy+b/100*gh));x.clip()}x.shadowColor='#00000073';x.shadowBlur=W*.04;x.shadowOffsetY=W*.024;if(g.r){const px=gx+g.ox/100*gw,py=gy+g.oy/100*gh;x.translate(px,py);x.rotate(g.r);x.translate(-px,-py)}x.drawImage(g.q.c,gx,gy,gw,gh);x.restore()}}
+function setView(v){view2=v;ls.set('fb-view',v);const m=v==='mannequin';$('viewF').setAttribute('aria-pressed',!m);$('viewM').setAttribute('aria-pressed',m);cv.hidden=m;$('doll').hidden=!m;paint()}
+
 /* ---------- rendering ---------- */
 const cv=$('cv');let queued=0;
-const paint=()=>{if(queued)return;queued=requestAnimationFrame(()=>{queued=0;const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width)return;const w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h)cv.width=w,cv.height=h;$('stage').style.setProperty('--board',ground);draw(cv,board,{ghost:1,sel})})};
+const paint=()=>{if(queued)return;queued=requestAnimationFrame(()=>{queued=0;$('stage').style.setProperty('--board',ground);if(view2==='mannequin')return dress();const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width)return;const w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h)cv.width=w,cv.height=h;draw(cv,board,{ghost:1,sel})})};
 const ro=new ResizeObserver(paint);ro.observe($('stage'));
 function keep(){hist.push(JSON.stringify(board));if(hist.length>60)hist.shift()}
-function changed(){ls.set('fb-board',board);$('undo').disabled=!hist.length;paint();notes();layers();closet();opener();$('claude').hidden=true}
+function changed(){ls.set('fb-board',board);$('stage').dataset.empty=!board.length;$('undo').disabled=!hist.length;paint();notes();layers();closet();$('claude').hidden=true}
 function put(id){const it=by(id);if(!it)return;keep();const g=grp(it);board=board.filter(p=>{const q=by(p.id);return q&&p.id!==id&&!(g==='bottom'&&grp(q)==='bottom')&&!(g==='shoes'&&grp(q)==='shoes')&&!(g!=='bottom'&&g!=='shoes'&&rank(q)===rank(it))});
  let i=board.findIndex(p=>rank(by(p.id))>rank(it));if(i<0)i=board.length;board.splice(i,0,{id});sel=id;changed()}
-// one-tap open / close for the outermost top
-function opener(){const o=resolve(board).filter(o=>grp(o.it)==='top').at(-1),b=$('openB');b.hidden=!o?.canOpen;if(b.hidden)return;b.textContent=(o.open?'Close ':'Open ')+({jacket:'jacket',hoodie:'hoodie'}[o.it.kind]||'top');b.onclick=()=>{keep();o.p.open=!o.open;changed()}}
-function layers(){const B=$('layers');B.replaceChildren();if(!board.length)B.append(el('p',{className:'mut',textContent:'Nothing on the board yet.'}));
- const R=resolve(board);[...R].reverse().forEach(o=>{const {p,it}=o,i=board.indexOf(p),mv=d=>{keep();const j=i+d;[board[i],board[j]]=[board[j],board[i]];sel=p.id;changed()};
- const ic=(t,l,f,dis)=>el('button',{className:'ic quiet',textContent:t,'aria-label':l+' '+it.name,title:l,disabled:!!dis,onclick:f});
- const d=el('div',{className:'lay'+(sel===p.id?' sel':'')},el('img',{src:it.url,alt:''}),el('button',{className:'nm',textContent:it.name,onclick(){sel=sel===p.id?null:p.id;changed()}}),el('div',{},ic('↑','Move forward',()=>mv(1),i===board.length-1),ic('↓','Move back',()=>mv(-1),i===0),ic('×','Take off',()=>{keep();board.splice(i,1);if(sel===p.id)sel=null;changed()})));
- const opt=el('div',{className:'opt'});if(o.canOpen)opt.append(el('button',{textContent:'Worn open','aria-pressed':!!o.open,onclick(){keep();p.open=!o.open;changed()}}));if(o.canOut)opt.append(el('button',{textContent:hd(it)?'Hood out':o.cover&&hd(o.cover.it)?'Show collar':'Collar out','aria-pressed':!!o.out,onclick(){keep();p.out=!o.out;changed()}}));
- if(sel===p.id){const r=el('input',{type:'range',min:.7,max:1.35,step:.01,value:p.s||1,id:'size'});r.onpointerdown=r.onkeydown=()=>keep();r.oninput=()=>{p.s=+r.value;paint();ls.set('fb-board',board)};opt.append(el('label',{},'Size on board',r))}
- if(opt.childNodes.length)d.append(opt);B.append(d)})}
-const FL={all:'All',top:'Tops',bottom:'Bottoms',shoes:'Shoes',extra:'Hats and bags'};
+// Layers list: front piece first. Drag the handle (or focus it and use the arrow keys) to change the order.
+function layers(){const B=$('layers');B.replaceChildren();if(!board.length)B.append(el('p',{className:'mut',textContent:'Tap clothes below to wear them.'}));
+ [...resolve(board)].reverse().forEach(o=>{const {p,it}=o,grip=el('button',{className:'grip',textContent:'⋮⋮','aria-label':`Move ${it.name}. Drag, or use the up and down arrow keys.`}),chip=(t,on,f)=>el('button',{className:'chip',textContent:t,'aria-pressed':!!on,onclick(){keep();f();changed()}});
+ const d=el('div',{className:'lay'+(sel===p.id?' sel':'')},grip,el('img',{src:it.url,alt:'',draggable:false}),el('button',{className:'nm',textContent:it.name,onclick(){sel=sel===p.id?null:p.id;changed()}}),el('button',{className:'off',textContent:'×','aria-label':'Take off '+it.name,onclick(){keep();board=board.filter(q=>q!==p);if(sel===p.id)sel=null;changed()}}));d.dataset.id=p.id;
+ const opt=el('div',{className:'opt'});if(o.canOut)opt.append(chip(hd(it)?'Hood out':o.cover&&hd(o.cover.it)?'Show collar':'Collar out',o.out,()=>p.out=!o.out));if(o.canOpen)opt.append(chip('Worn open',o.open,()=>p.open=!o.open));
+ if(sel===p.id){const r=el('input',{type:'range',min:.7,max:1.35,step:.01,value:p.s||1,id:'size'});r.onpointerdown=r.onkeydown=()=>keep();r.oninput=()=>{p.s=+r.value;paint();ls.set('fb-board',board)};opt.append(el('label',{},'Size',r))}
+ if(opt.childNodes.length)d.append(opt);reorder(grip,d,p.id);B.append(d)})}
+// Pointer Events, because HTML5 drag and drop does not work with touch in Android WebView.
+// The held card never leaves the page (that would end the touch); its neighbours move around it.
+function reorder(grip,card,id){let y=0,on=false,moved=false;const B=$('layers');
+ const save=()=>{const ids=[...B.querySelectorAll('.lay')].map(c=>c.dataset.id).reverse(),kept=ids.map(i=>board.find(p=>p.id===i));board=[...board.filter(p=>!ids.includes(p.id)),...kept];ls.set('fb-board',board);paint()};
+ const swap=n=>{const up=n===card.previousElementSibling,a=card.offsetTop;if(!moved)keep();moved=true;up?card.after(n):card.before(n);y+=card.offsetTop-a;save()};
+ const end=()=>{if(!on)return;on=false;card.classList.remove('held');card.style.transform='';if(moved)changed()};
+ grip.onpointerdown=e=>{if(e.button||on)return;e.preventDefault();grip.setPointerCapture(e.pointerId);on=true;moved=false;y=e.clientY;card.classList.add('held')};
+ grip.onpointermove=e=>{if(!on)return;for(let k=0;k<20;k++){const d=e.clientY-y,p=card.previousElementSibling,n=card.nextElementSibling;if(p&&d<0&&card.offsetTop+d<p.offsetTop+p.offsetHeight/2)swap(p);else if(n&&d>0&&card.offsetTop+card.offsetHeight+d>n.offsetTop+n.offsetHeight/2)swap(n);else break}card.style.transform=`translateY(${e.clientY-y}px)`};
+ grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=end;
+ grip.onkeydown=e=>{const n=e.key==='ArrowUp'?card.previousElementSibling:e.key==='ArrowDown'?card.nextElementSibling:null;if(!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();if(!n)return;moved=false;swap(n);changed();B.querySelector(`[data-id="${id}"] .grip`)?.focus()}}
+const FL={all:'All',top:'Tops',bottom:'Bottoms',shoes:'Shoes',extra:'Hats & Bags'};
 for(const k in FL)$('filters').append(el('button',{textContent:FL[k],'aria-pressed':k==='all',onclick(){filter=k;[...$('filters').children].forEach((b,i)=>b.setAttribute('aria-pressed',Object.keys(FL)[i]===k));closet(1)}}));
 let closetKey='';
 function closet(force){const l=items.filter(i=>i.cv&&(filter==='all'||grp(i)===filter)),key=l.map(i=>i.id+i.name).join()+filter;if(!force&&key===closetKey){for(const e of $('items').querySelectorAll('.pick'))e.setAttribute('aria-pressed',board.some(p=>p.id===e.dataset.id));return}closetKey=key;
@@ -240,15 +272,18 @@ function toBoard(e){const r=cv.getBoundingClientRect(),d=cv.width/r.width,v=view
 function hit(m){for(const q of pieces(board).reverse()){let mx=m.x,my=m.y;if(q.r){const py=q.py??q.y+30,a=mx-q.px,b=my-py,c=Math.cos(q.r),s=Math.sin(q.r);mx=q.px+a*c+b*s;my=py-a*s+b*c}const x=(mx-q.x)/q.w*q.c.width|0,y=(my-q.y)/q.h*q.c.height|0;if(x>=0&&y>=0&&x<q.c.width&&y<q.c.height&&q.c.getContext('2d').getImageData(x,y,1,1).data[3]>60)return q.o.p}}
 cv.onclick=e=>{sel=hit(toBoard(e))?.id||null;changed()};
 cv.onkeydown=e=>{const p=board.find(p=>p.id===sel);if(p&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();keep();board=board.filter(q=>q!==p);sel=null;changed()}};
-const thumb=(b,bg)=>{const c=el('canvas',{width:336,height:420});draw(c,b,{bg:bg||'#d3d2cd'});return c};
-function showIdeas(){const l=ideas();$('ideas').replaceChildren(...l.map(c=>{const tops=c.filter(i=>grp(i)==='top'),b=c.map(i=>i.shut&&tops.length>1&&!tops.some(hd)?{id:i.id,open:true}:{id:i.id});return el('div',{className:'idea'},el('button',{className:'go','aria-label':'Wear '+c.map(i=>i.name).join(', '),onclick(){keep();board=b.map(p=>({...p}));sel=null;changed();$('stage').scrollIntoView({block:'nearest'})}},thumb(b)),el('p',{textContent:c.map(i=>i.name).join(' + ')}))}));if(!l.length)$('ideas').append(el('p',{className:'mut',textContent:$('use').checked&&sel?'Nothing in your closet really works with that piece.':'Nothing in your closet really goes together yet. Add more clothes.'}))}
+const thumb=(b,bg)=>{const c=el('canvas',{width:336,height:420});draw(c,b,{bg:bg||'#3a3a46'});return c};
+function showIdeas(){$('ideaT').textContent=S().n+' outfit ideas';const l=ideas();$('ideas').replaceChildren(...l.map(c=>{const tops=c.filter(i=>grp(i)==='top'),b=c.map(i=>i.shut&&tops.length>1&&!tops.some(hd)?{id:i.id,open:true}:{id:i.id});return el('div',{className:'idea'},el('button',{className:'go','aria-label':'Wear '+c.map(i=>i.name).join(', '),onclick(){keep();board=b.map(p=>({...p}));sel=null;changed();$('stage').scrollIntoView({block:'nearest'})}},thumb(b)),el('p',{textContent:c.map(i=>i.name).join(' + ')}))}));if(!l.length)$('ideas').append(el('p',{className:'mut',textContent:$('use').checked&&sel?'Nothing in your closet really works with that piece.':'Nothing in your closet really goes together yet. Add more clothes.'}))}
 function showLooks(){$('looks').replaceChildren(...looks.map(k=>{const miss=k.board.some(p=>!by(p.id));return el('div',{className:'idea'},el('button',{className:'go','aria-label':'Open '+k.name,onclick(){keep();board=k.board.filter(p=>by(p.id)).map(p=>({...p}));sel=null;changed();$('stage').scrollIntoView({block:'nearest'})}},thumb(k.board)),el('div',{className:'row',style:'justify-content:space-between;flex-wrap:nowrap'},el('p',{textContent:k.name+(miss?' (piece removed)':'')}),el('button',{className:'quiet',textContent:'×','aria-label':'Delete '+k.name,onclick(){looks=looks.filter(x=>x!==k);drop(k.id);showLooks()}})))}));if(!looks.length)$('looks').append(el('p',{className:'mut',textContent:'Looks you save show up here.'}))}
-[['#d3d2cd','Grey'],['#ffffff','White'],['#161616','Black'],['#6b6a64','Dark grey']].forEach(([c,n])=>{const i=el('i');i.style.background=c;$('dots').append(el('button',{'aria-label':n+' board','aria-pressed':c===ground,onclick(e){ground=c;ls.set('fb-ground',c);[...$('dots').children].forEach(x=>x.setAttribute('aria-pressed',x===e.currentTarget));paint()}},i))});
+STYLES.forEach((s,i)=>$('styles').append(el('button',{textContent:s.n,'aria-pressed':i===style,onclick(){style=i;ls.set('fb-style',i);[...$('styles').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));$('claude').hidden=true;notes();showIdeas()}})));
+$('viewF').onclick=()=>setView('flat');$('viewM').onclick=()=>setView('mannequin');setView(view2==='mannequin'?view2:'flat');
+$('doll').onclick=e=>{for(const z of [...$('garments').children].reverse()){const c=z.firstChild,r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*c.width|0,y=(e.clientY-r.top)/r.height*c.height|0;if(x>=0&&y>=0&&x<c.width&&y<c.height&&c.getContext('2d').getImageData(x,y,1,1).data[3]>60){sel=z.dataset.id;changed();return}}sel=null;changed()};
+[['#3a3a46','Slate'],['#d3d2cd','Light grey'],['#ffffff','White'],['#161616','Black']].forEach(([c,n])=>{const i=el('i');i.style.background=c;$('dots').append(el('button',{'aria-label':n+' board','aria-pressed':c===ground,onclick(e){ground=c;ls.set('fb-ground',c);[...$('dots').children].forEach(x=>x.setAttribute('aria-pressed',x===e.currentTarget));paint()}},i))});
 $('undo').onclick=()=>{if(hist.length){board=JSON.parse(hist.pop());sel=null;changed()}};
 $('fit').onclick=()=>{keep();board=board.filter(p=>by(p.id)).map(p=>({id:p.id})).sort((a,b)=>rank(by(a.id))-rank(by(b.id)));changed()};
 $('clear').onclick=()=>{if(board.length){keep();board=[];sel=null;changed()}};
 $('use').onchange=showIdeas;
-$('save').onclick=()=>{if(!board.length)return;const n=Math.max(0,...looks.map(k=>+/^Look (\d+)$/.exec(k.name)?.[1]||0))+1,k={id:'l'+Date.now().toString(36),type:'look',name:'Look '+n,board:board.map(p=>({...p})),t:Date.now()};looks.unshift(k);store(k);showLooks();const b=$('save');b.textContent='Saved';setTimeout(()=>b.textContent='Save look',1400)};
+$('save').onclick=()=>{if(!board.length)return;const n=Math.max(0,...looks.map(k=>+/^Look (\d+)$/.exec(k.name)?.[1]||0))+1,k={id:'l'+Date.now().toString(36),type:'look',name:'Look '+n,style:S().n,board:board.map(p=>({...p})),t:Date.now()};looks.unshift(k);store(k);showLooks();const b=$('save');b.textContent='Saved';setTimeout(()=>b.textContent='Save Look',1400)};
 
 /* ---------- cutout + editor ---------- */
 function cut(src,tol){const w=src.width,h=src.height,x=src.getContext('2d',{willReadFrequently:true}),D=x.getImageData(0,0,w,h),d=D.data,N=w*h,bg=new Uint8Array(N);
@@ -269,6 +304,10 @@ function legs(cv){const w=cv.width,h=cv.height,d=cv.getContext('2d',{willReadFre
  const W=[];for(let y=Math.round(h*.03);y<h*.08;y++){const R=row(y);if(R.length)W.push(Math.max(...R))}W.sort((p,q)=>p-q);const waist=W[W.length>>1];let c=0;for(let y=Math.round(h*.15);y<h*.7&&!c;y++)if(row(y).length===2&&row(Math.min(h-1,y+6)).length===2)c=y/h;
  if(!c||!waist)return null;const kn=c+(1-c)*.45,knee=avg(kn-.03,kn+.03)/waist,hem=avg(.93,.975)/waist;if(!(knee&&hem))return null;
  const q=hem/knee,fit=knee<.485?'slim':knee<.56?'regular':knee<.65?'boxy':'baggy',leg=q<.87?'tapered':q>1.3?'flare':q>1.1?'bootcut':knee>=.65?'wide':'straight';return{knee,hem,fit,leg}}
+// Crops the empty border off a cut-out photo. white:true also counts near-white as empty; it is off by default because it would eat white clothes.
+async function trimTransparentPNG(dataUrl,{white=false,alpha=8}={}){const img=el('img',{src:dataUrl});await img.decode();const w=img.naturalWidth,h=img.naturalHeight,c=el('canvas',{width:w,height:h}),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);const d=x.getImageData(0,0,w,h).data;let minX=w,minY=h,maxX=-1,maxY=-1;
+ for(let py=0,i=0;py<h;py++)for(let px=0;px<w;px++,i+=4){if(d[i+3]<=alpha||white&&d[i]>245&&d[i+1]>245&&d[i+2]>245)continue;if(px<minX)minX=px;if(px>maxX)maxX=px;if(py<minY)minY=py;if(py>maxY)maxY=py}
+ if(maxX<0||maxX-minX+1===w&&maxY-minY+1===h)return dataUrl;const o=el('canvas',{width:maxX-minX+1,height:maxY-minY+1});o.getContext('2d').drawImage(c,-minX,-minY);return o.toDataURL('image/png')}
 let queue=[],E=null;
 $('add').onclick=()=>$('file').click();
 const take=fs=>{queue.push(...[...fs].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|heic)$/i.test(f.name)));if(!$('dlg').open)next()};
@@ -318,7 +357,7 @@ function guess(){if(!E.cv)return;const r=E.cv.height/E.cv.width,i=E.it;const fw=
  if(i.kind==='pants'){i.pattern='solid';const m=legs(E.cv);if(m)i.fit=m.fit,i.leg=m.leg}else{if(E.shape.hood&&i.kind!=='hat'){i.kind='hoodie';i.sleeve='long'}const n=70,c=el('canvas',{width:n,height:n}),x=c.getContext('2d');x.drawImage(E.cv,0,0,n,n);const d=x.getImageData(0,0,n,n).data,V=[];for(let j=0;j<d.length;j+=4)if(d[j+3]>240)V.push(lab([d[j],d[j+1],d[j+2]])[0]);const m=V.reduce((a,b)=>a+b,0)/V.length,sd=Math.sqrt(V.reduce((a,b)=>a+(b-m)**2,0)/V.length);if(E.cols.length>2||sd>.085)i.pattern='print'};fill(i)}
 $('ok').onclick=async()=>{const i=E.it;Object.assign(i,{type:'item',kind:$('fk').value,fit:$('ff').value,leg:$('fk').value==='pants'?$('fl').value:undefined,chest:TYPES[$('fk').value][2]==='top'&&+$('fch').value>0?+$('fch').value:undefined,sleeve:$('fs').value,pattern:$('fp').value,collar:$('fc').checked,opens:$('fo').checked,shut:$('fo').checked&&$('fz').checked,cw:$('fw').value/100,colors:E.cols,shape:E.shape,cv:E.cv,parts:null,slv:null});if(TYPES[i.kind][2]!=='top')i.collar=i.opens=false;i.name=$('fn').value.trim()||cap(cname(main(i)))+' '+TYPES[i.kind][0].toLowerCase();
  if(E.dirty){if(E.op?.cv){const P=E.op,same=P.base===i.base2;i.base2=P.base;i.cv2=P.cv;i.back=P.back;i.rub=JSON.stringify(P.rub.map(s=>({...s,...(s.p?{p:s.p.map(a=>a.map(v=>+v.toFixed(3)))}:{})})));if(!same){delete i.asset2;delete i.src2;i.img2=await new Promise(r=>P.base.toBlob(r,'image/webp',.88))}}else for(const k of['asset2','src2','base2','cv2','back','rub','img2'])delete i[k]}
- if(E.isNew){i.img=await new Promise(r=>E.cv.toBlob(r,'image/webp',.88));i.url=URL.createObjectURL(i.img);items.unshift(i)}
+ if(E.isNew){const full=E.cv.toDataURL('image/png'),tight=await trimTransparentPNG(full);if(tight!==full){const g=el('img',{src:tight});await g.decode();E.cv=i.cv=raster1(g);i.shape=E.shape=shape(i.cv)}i.img=await new Promise(r=>E.cv.toBlob(r,'image/webp',.88));i.url=URL.createObjectURL(i.img);items.unshift(i)}
  const nr=+$('frf').value;if(nr>0&&nr!==ref){ref=nr;store({id:'me',type:'me',ref})}
  store(i);refresh();next()};
 $('dx').onclick=next;$('dlg').oncancel=e=>{e.preventDefault();next()};
@@ -349,7 +388,7 @@ async function handOver(blob,name){if(!NAT){const u=URL.createObjectURL(blob),a=
 const cancelled=e=>/cancel/i.test(e?.message||'');
 async function backup(){const rows=await tx('readonly',s=>s.getAll())||[],out=[];for(const r of rows){const o=meta(r);delete o.asset;delete o.asset2;for(const k of['img','img2'])if(r[k])o[k]='data:'+(r[k].type||'image/webp')+';base64,'+await b64(r[k]);out.push(o)}
  const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,'0')).join('-');
- return{name:`my-closet-backup-${day}.json`,blob:new Blob([JSON.stringify({app:'my-closet',version:1,saved:Date.now(),board,records:out})],{type:'application/json'}),n:out.filter(r=>r.type==='item').length}}
+ return{name:`my-closet-backup-${day}.json`,blob:new Blob([JSON.stringify({app:'my-closet',version:1,saved:Date.now(),board,style,records:out})],{type:'application/json'}),n:out.filter(r=>r.type==='item').length}}
 const unpack=async u=>{const m=/^data:(image\/(?:webp|png|jpeg));base64,([A-Za-z0-9+/=]+)$/.exec(u||'');if(!m)return;const t=atob(m[2]),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return new Blob([a],{type:m[1]})};
 async function restore(file){let d;try{d=JSON.parse(await file.text())}catch{throw Error('That file is not a My Closet backup.')}if(d?.app!=='my-closet'||!Array.isArray(d.records))throw Error('That file is not a My Closet backup.');
  const seed=new Map(SEED.map(s=>[s.id,s])),put=[];for(const r of d.records){if(!r||typeof r.id!=='string'||!['item','look','rate','hide','me'].includes(r.type))continue;const o=meta(r);for(const k of['asset','asset2'])delete o[k];
@@ -360,13 +399,14 @@ async function restore(file){let d;try{d=JSON.parse(await file.text())}catch{thr
  $('bkOut').onclick=async()=>{const b=$('bkOut');b.disabled=true;say('Packing your closet...');try{const f=await backup();await handOver(f.blob,f.name);ls.set('fb-backup',Date.now());when();say(`Backup ready: ${f.n} ${f.n===1?"piece":"pieces"} you added or edited, ${(f.blob.size/1048576).toFixed(1)} MB. Keep it somewhere other than this phone.`)}catch(e){say(cancelled(e)?'Backup was not saved.':'The backup did not work. Try again.',1)}b.disabled=false};
  $('bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;say('Restoring...');try{const n=await restore(f);say(`Restored ${n} ${n===1?"piece":"pieces"}. Anything you added since is still here.`)}catch(x){say(/backup/.test(x?.message)?x.message:'That file could not be restored.',1)}}}
 if(phone){navigator.storage?.persist?.().catch(()=>{});document.documentElement.classList.add('phone');
- $('pic').hidden=false;$('pic').textContent='Share picture';$('pic').onclick=async()=>{const c=el('canvas',{width:1200,height:1500});draw(c,board);try{await handOver(await new Promise(r=>c.toBlob(r,'image/png')),'outfit.png')}catch(e){if(!cancelled(e))$('where').textContent='Could not share the picture'}};
  NAT.app.addListener('backButton',()=>{if($('bkD').open)$('bkD').close();else if($('dlg').open)next();else if(scrollY>40)scrollTo({top:0,behavior:'smooth'});else NAT.app.minimizeApp()})}
+const picture=async()=>{const c=el('canvas',{width:1200,height:1500});if(view2==='mannequin')await drawDoll(c,board);else draw(c,board);return new Promise(r=>c.toBlob(r,'image/png'))};
+$('pic').onclick=async()=>{if(!board.length)return;try{await handOver(await picture(),'outfit.png')}catch(e){if(!cancelled(e))$('where').textContent='Could not share the picture'}};
 let canTag=false,sample=null;
 async function boot(){try{idb=await new Promise((r,j)=>{const q=indexedDB.open('fitboard',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j()})}catch{}
  let rows=[];try{rows=await tx('readonly',s=>s.getAll())||[]}catch{}await load(rows);document.fonts?.ready.then(paint);
  const C=window.claude;if(!C?.use)return;
- C.use('downloads').then(d=>{if(d&&!phone){$('pic').hidden=false;$('pic').onclick=async()=>{const c=el('canvas',{width:1200,height:1500});draw(c,board);try{await d.save({filename:'outfit.png',data:await new Promise(r=>c.toBlob(r,'image/png'))})}catch{}}}}).catch(()=>{});
+ C.use('downloads').then(d=>{if(d&&!phone){$('pic').onclick=async()=>{try{await d.save({filename:'outfit.png',data:await picture()})}catch{}}}}).catch(()=>{});
  C.use('sample').then(async s=>{if(!s)return;sample=s;$('ask').hidden=false;canTag=!!(await s.limits().catch(()=>null))?.images;if(E&&$('dlg').open)$('tag').hidden=!canTag}).catch(()=>{});
  try{const [db,user,assets]=await Promise.all(['db','user','assets'].map(n=>C.use(n).catch(()=>null)));const id=await user?.id();if(!db||!id)return;const path='data/users/'+id,sn=await db.collection(path).get();if(sn.metadata?.fromCache)return;
   const remote=sn.docs.map(d=>({...JSON.parse(JSON.stringify(d.data())),id:d.id})),ids=new Set(remote.map(r=>r.id));cloud={db,assets,path};

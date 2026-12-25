@@ -8,7 +8,7 @@ A closet and outfit builder for Android. Add photos of your clothes, tap them to
 3. New versions install over the old one and keep your closet. Make a **Backup** first anyway.
 
 ## Where things are
-- `www/` is the whole app. `app.js` does the work, `palettes.js` the color pairings.
+- `www/` is the whole app. `app.js` does the work, `styles.js` holds the three styles, `palettes.js` the color pairings.
 - `android/` wraps it as an Android app with Capacitor.
 - `.github/workflows/android.yml` builds the APK on every push, tries it on an emulator, and publishes a release from `main`.
 
