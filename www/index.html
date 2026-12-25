@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>My Closet</title>
-<meta name="claude:search" content="My Closet is an outfit builder and virtual closet. Upload flat photos of clothes, the page cuts out the background, and you tap pieces to layer them on a flat board or a mannequin. Get outfit ideas with color, fit and layering notes, and save looks. Also known as a wardrobe app, outfit planner, lookbook or digital closet.">
+<meta name="claude:search" content="My Closet is an outfit builder and virtual closet. Upload flat photos of clothes, the page cuts out the background, and you tap pieces to layer them on a flat board. Get outfit ideas with color, fit and layering notes, and save looks. Also known as a wardrobe app, outfit planner, lookbook or digital closet.">
 <style>
 :root{color-scheme:dark;--bg:#121216;--card:#1C1C22;--ink:#f2f2f6;--mut:#a5a5b4;--line:#2A2A34;--soft:#1C1C22;--tile:#3a3a46;--acc:#9BA4FF;--on:#14143a;--green:#34C759;--ok:#34C759;--bad:#ff9c85;--safe-b:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 *{box-sizing:border-box;min-width:0}
@@ -29,9 +29,7 @@ header button{padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px}
 #tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:10px}
 #tools button{padding:0 11px;font-size:13px;font-weight:600}#tools .row{gap:6px;flex-wrap:nowrap}
-.seg{display:flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
-.seg button{min-height:38px;border:0;color:var(--mut)}
-.seg [aria-pressed=true],#filters [aria-pressed=true],.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#filters [aria-pressed=true],.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 #theory{padding:12px;margin-bottom:10px;display:grid;gap:10px}
 #theory .t{display:flex;align-items:center;gap:8px}#theory h2{font-size:16px;white-space:nowrap}#pageN{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .badge{padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap;background:#2a2a34;color:var(--ink)}
@@ -43,15 +41,6 @@ main h2{font-size:14px;margin-bottom:8px}main>*{padding:10px}
 #stage{--board:#3a3a46}
 .preview-stage{position:relative;aspect-ratio:9/18;width:100%;max-width:260px;margin:0 auto;border-radius:12px;overflow:hidden;background:var(--board);isolation:isolate}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
-#doll{position:absolute;inset:0;cursor:pointer;transform-origin:50% 60%}
-#mannequin{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-#garments{position:absolute;inset:0;z-index:1}
-/* category anchors: where each kind of clothing sits on the mannequin */
-.zone{position:absolute;left:50%;transform:translateX(-50%);aspect-ratio:1;pointer-events:none}
-.zone.hat{top:6.5%;width:25%}.zone.top{top:19%;width:82%}.zone.bottom{top:45%;width:62%}.zone.shoes{top:88%;width:40%}.zone.bag{top:47%;left:88%;width:30%}
-/* the head again, in front of a hood, so the hood sits behind it */
-.mq-head{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.garment{position:absolute;display:block;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 #verdict{position:relative;z-index:2;width:max-content;margin:-15px auto 0;text-transform:capitalize;box-shadow:0 0 0 3px var(--card)}
 #dots{display:flex;justify-content:center;margin-top:6px}#dots button{width:40px;min-height:40px;padding:0;border:0;display:grid;place-items:center}#dots i{width:20px;height:20px;border-radius:50%;border:2px solid #77778a}#dots [aria-pressed=true] i{border:3px solid var(--acc)}
 #layers{display:grid;gap:6px;position:relative}
@@ -76,12 +65,10 @@ button[aria-pressed=true]{border-color:var(--acc)}
 </style>
 <header><div><h1>My Closet</h1><p class="mut" id="sub">Outfit builder</p><p class="mut" id="where" role="status"></p></div><div class="row"><button id="bk">Backup</button><button class="main" id="add">+ Add Clothes</button></div></header>
 <div class="wrap">
-<div id="tools"><div class="row"><button id="undo">Undo</button><button id="fit">Auto-layer</button><button id="clear">Clear</button></div><div class="seg" role="group" aria-label="Preview style"><button id="viewF" aria-pressed="true">Flat</button><button id="viewM" aria-pressed="false">Mannequin</button></div></div>
+<div id="tools"><div class="row"><button id="undo">Undo</button><button id="fit">Auto-layer</button><button id="clear">Clear</button></div></div>
 <section id="theory" class="card" aria-label="Color theory"><div class="t"><h2>Color Theory</h2><span class="mut" id="pageN"></span><span class="badge" id="pct"></span></div><div id="palette" aria-hidden="true"></div></section>
 <main><section id="stage" class="card" aria-label="Outfit preview"><h2>Outfit Preview</h2>
 <div class="preview-stage"><canvas id="cv" tabindex="0" aria-label="Outfit preview. Tap a piece to select it."></canvas>
-<div id="doll" hidden><svg id="mannequin" viewBox="0 0 100 200" aria-hidden="true"><defs><linearGradient id="mqA" gradientUnits="userSpaceOnUse" x1="30" y1="14" x2="62" y2="196"><stop offset="0" stop-color="#3A3A46"/><stop offset="1" stop-color="#262630"/></linearGradient></defs>
-<g id="mqS" fill="url(#mqA)" stroke="#fff" stroke-opacity=".09" stroke-width=".5"><path d="M46 32V37.5C45.5 43 40.5 45 36 47C32.5 48.5 31 50.5 29.6 54.5C28.4 58.5 33.2 60.2 34.8 56.6L36.2 53.5C36.6 62 37.5 71 37.5 78C37.5 85 36 91 36 98C35.5 125 35 150 34.7 184C34.5 188 32 191.5 32 194C32 196 34 196.5 36.5 196.5C39.5 196.5 40.5 195.5 40.6 192C41.5 165 45 140 49 113.5Q50 110 51 113.5C55 140 58.5 165 59.4 192C59.5 195.5 60.5 196.5 63.5 196.5C66 196.5 68 196 68 194C68 191.5 65.5 188 65.3 184C65 150 64.5 125 64 98C64 91 62.5 85 62.5 78C62.5 71 63.4 62 63.8 53.5L65.2 56.6C66.8 60.2 71.6 58.5 70.4 54.5C69 50.5 67.5 48.5 64 47C59.5 45 54.5 43 54 37.5V32Z"/><ellipse cx="50" cy="24.8" rx="7.8" ry="10.2"/></g></svg><div id="garments"></div></div>
 </div><div id="verdict" class="badge" role="status"></div><div id="dots" role="group" aria-label="Preview background"></div></section>
 <aside class="card" aria-label="Layers"><h2>Layers, Front to Back</h2><div id="layers"></div></aside></main>
 </div>

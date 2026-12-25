@@ -34,14 +34,12 @@ try {
   ok('native plugins are ready', await js(`return document.documentElement.classList.contains('phone')&&!$('pic').hidden`));
   shot('1-open');
   ok('tapping a piece wears it', await js(`document.querySelector('.pick[data-id=s-leather]').click();await wait(300);return document.querySelector('#layers .nm').textContent==='Black leather jacket'`));
-  await js(`$('viewM').click();await wait(500)`);
-  ok('the mannequin wears the outfit', await js(`return !$('doll').hidden&&document.querySelectorAll('.garment').length>=4`)); shot('1b-mannequin');
   // a real finger drag on the handle, so touch-action and pointer events are tested in the WebView
   const g = await js(`const g=document.querySelector('#layers .grip');g.scrollIntoView({block:'center'});await wait(400);const r=g.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]`);
   const touch = (type, y) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: g[0], y }] });
   await touch('touchStart', g[1]); for (let k = 1; k <= 12; k++) { await touch('touchMove', g[1] + k * 6); await wait(20); } await touch('touchEnd'); await wait(400);
   ok('dragging a layer moves it back and saves', await js(`return document.querySelectorAll('#layers .nm')[1].textContent==='Black leather jacket'&&JSON.parse(localStorage.getItem('fb-board')).at(-2).id==='s-leather'`));
-  await js(`$('viewF').click();document.querySelector('[data-id=s-leather].pick').click();await wait(300)`);
+  await js(`document.querySelector('[data-id=s-leather].pick').click();await wait(300)`);
   await js(`const b=await(await fetch('jeans.webp')).blob(),t=new DataTransfer();t.items.add(new File([b],'test.webp',{type:'image/webp'}));$('file').files=t.files;$('file').dispatchEvent(new Event('change'));for(let i=0;i<60&&!$('dlg').open;i++)await wait(200);await wait(900)`);
   shot('2-add'); ok('a new photo opens in the editor', await js(`return $('dlg').open&&!$('ok').disabled`));
   await js(`$('fn').value='Phone test pants';$('ok').click();await wait(1500)`);

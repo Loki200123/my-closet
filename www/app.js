@@ -20,7 +20,7 @@ const SEED=[{id:'s-polo',src:'polo.webp',name:'Cream ribbed polo',kind:'polo',fi
 {id:'s-olive',src:'olive.webp',name:'Olive double-knee pants',kind:'pants',sleeve:'none',pattern:'solid',collar:false,cw:.3,opens:false},
 {id:'s-cargo',src:'cargo.webp',name:'Black cargo pants',kind:'pants',sleeve:'none',pattern:'solid',collar:false,cw:.3,opens:false},
 {id:'s-blue',src:'bluejeans.webp',name:'Blue wide jeans',kind:'pants',sleeve:'none',pattern:'solid',collar:false,cw:.3,opens:false}];
-let items=[],looks=[],board=ls.get('fb-board',null)||[{id:'s-jeans'},{id:'s-polo'},{id:'s-knit'}],view2=ls.get('fb-view','flat'),ground=ls.get('fb-ground','#3a3a46'),sel=null,filter='all',hist=[];
+let items=[],looks=[],board=ls.get('fb-board',null)||[{id:'s-jeans'},{id:'s-polo'},{id:'s-knit'}],ground=ls.get('fb-ground','#3a3a46'),sel=null,filter='all',hist=[];
 const by=id=>items.find(i=>i.id===id);
 
 /* ---------- colour ---------- */
@@ -217,32 +217,9 @@ function ideas(){const A=items.filter(i=>i.cv),must=$('use').checked&&sel?sel:nu
  if(mt&&grp(mt)==='extra')C=C.map(c=>[...c,mt]);
  const pool=C.map(c=>[c,sc(c)]).filter(c=>c[1]>=.75),used={},out=[];while(pool.length&&out.length<8){let bi=0,bs=-9;pool.forEach((c,i)=>{const v=c[1]-c[0].reduce((n,x)=>n+(used[x.id]||0)*(must===x.id?0:.035),0)-(c[0].length<3?.02:0);if(v>bs)bs=v,bi=i});const c=pool.splice(bi,1)[0][0];c.forEach(x=>used[x.id]=(used[x.id]||0)+1);out.push(c)}const H=g('extra').filter(i=>i.kind==='hat'),hu={};if(H.length&&!(mt&&grp(mt)==='extra')){let n=0;out.forEach(c=>{if(c.some(i=>i.kind==='hoodie')||n++%2)return;const o=H.map(h=>[h,sc([...c,h])-(hu[h.id]||0)*.2,sc([...c,h])]).sort((p,q)=>q[1]-p[1])[0];if(o[2]>=sc(c)-.02&&o[2]>=.75)c.push(o[0]),hu[o[0].id]=(hu[o[0].id]||0)+1})}return out.map(c=>[c,sc(c)]).sort((p,q)=>q[1]-p[1]).map(c=>c[0])}
 
-/* ---------- mannequin ---------- */
-// Each zone is a CSS box on the .preview-stage (see .zone rules). f = how many board units fill that box, x/y = the board point at its top centre.
-const ZONE={hat:{f:200},top:{f:567,x:CX,y:NECK},bottom:{f:460,x:CX,y:505},shoes:{f:270,x:CX,y:1140},bag:{f:210,x:CX+295,y:600}},zoneOf=i=>i.kind==='hat'||i.kind==='bag'?i.kind:grp(i);
-// what to draw, back to front. The order comes from the Layers list only.
-// hats are sized to the head with the brim at the brow; pants are lengthened to the ankle, mostly in height so they don't get much wider
-const HAT={w:70,brow:58},ANKLE=157;
-function fitDoll(g){const it=g.q.o.it,s=g.q.o.p.s||1;if(g.z==='hat'){g.h*=HAT.w*s/g.w;g.w=HAT.w*s;g.l=50-g.w/2;g.t=HAT.brow-g.h}else if(it.kind==='pants'){const k=Math.max(1,Math.min(1.4,ANKLE*s/g.h)),x=k**.45;g.h*=k;g.w*=x;g.l=50+(g.l-50)*x}return g}
-function dolls(b){return pieces(b).map(q=>{const z=zoneOf(q.o.it),Z=ZONE[z],y0=z==='hat'?hatBase-125:Z.y,x0=Z.x??CX,pc=v=>v/Z.f*100;return fitDoll({q,z,l:50+pc(q.x-x0),t:pc(q.y-y0),w:pc(q.w),h:pc(q.h),r:q.r,ox:(q.px-q.x)/q.w*100,oy:((q.py??q.y+30)-q.y)/q.h*100,hole:q.hole?.map(([x,y])=>[(x-q.x)/q.w*100,(y-q.y)/q.h*100])})})}
-// sleeves laid out very wide would leave the frame, so the whole figure steps back a little
-const ZW={hat:25,top:82,bottom:62,shoes:40,bag:30},stepBack=D=>D.some(g=>g.q.o.sleeves)?.8:Math.min(1,49/Math.max(49,...D.filter(g=>g.z!=='bag').map(g=>{const k=ZW[g.z]/100;return Math.max((50-g.l)*k,(g.l+g.w-50)*k)})));
-const copies=new WeakMap(),copyOf=c=>{let d=copies.get(c);if(!d){const k=Math.min(1,560/Math.max(c.width,c.height));d=el('canvas',{width:Math.max(1,Math.round(c.width*k)),height:Math.max(1,Math.round(c.height*k))});const x=d.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,d.width,d.height);copies.set(c,d)}return d};
-function dress(){const D=dolls(board);$('doll').style.transform=`scale(${stepBack(D)})`;$('garments').replaceChildren(...D.map((g,i)=>{const c=copyOf(g.q.c);c.className='garment';c.style.cssText=`left:${g.l}%;top:${g.t}%;width:${g.w}%;height:${g.h}%;`+(g.r?`transform:rotate(${g.r}rad);transform-origin:${g.ox}% ${g.oy}%;`:'')+(g.hole?`clip-path:polygon(${g.hole.map(p=>p.map(v=>v.toFixed(2)+'%').join(' ')).join()});`:'');const z=el('div',{className:'zone '+g.z},c);z.style.zIndex=i+1;z.dataset.id=g.q.o.p.id;return z}));const n=hoodAt(D);if(n>=0){const t=document.createElement('template');t.innerHTML=`<svg class="mq-head" viewBox="0 0 100 200" aria-hidden="true" style="z-index:${n+1}"><g fill="url(#mqA)"><path d="${HEAD}"/><ellipse cx="50" cy="24.8" rx="7.8" ry="10.2" stroke="#fff" stroke-opacity=".09" stroke-width=".5"/></g></svg>`;$('garments').children[n].after(t.content)}}
-// the same picture on a canvas, for sharing
-async function drawDoll(cv,b){const x=cv.getContext('2d'),D=dolls(b),H=cv.height*.94*stepBack(D),W=H/2,X=(cv.width-W)/2,Y=(cv.height-H)/2,A={hat:[.065,.5,.25],top:[.19,.5,.82],bottom:[.45,.5,.62],shoes:[.88,.5,.4],bag:[.47,.88,.3]};x.fillStyle=backdrop();x.fillRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';
- const svg=$('mannequin').cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width',Math.round(W));svg.setAttribute('height',Math.round(H));const m=el('img',{src:'data:image/svg+xml,'+encodeURIComponent(svg.outerHTML)});await m.decode();x.drawImage(m,X,Y,W,H);
- const n=hoodAt(D);for(const[i,g]of D.entries()){const[t,l,w]=A[g.z],zw=w*W,zx=X+l*W-zw/2,zy=Y+t*H,gx=zx+g.l/100*zw,gy=zy+g.t/100*zw,gw=g.w/100*zw,gh=g.h/100*zw;x.save();if(g.hole){x.beginPath();g.hole.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](gx+a/100*gw,gy+b/100*gh));x.clip()}x.shadowColor='#00000073';x.shadowBlur=W*.04;x.shadowOffsetY=W*.024;if(g.r){const px=gx+g.ox/100*gw,py=gy+g.oy/100*gh;x.translate(px,py);x.rotate(g.r);x.translate(-px,-py)}x.drawImage(g.q.c,gx,gy,gw,gh);x.restore();if(i===n){x.save();x.translate(X,Y);x.scale(W/100,W/100);const f=x.createLinearGradient(30,14,62,196);f.addColorStop(0,'#3A3A46');f.addColorStop(1,'#262630');x.fillStyle=f;x.fill(new Path2D(HEAD));x.beginPath();x.ellipse(50,24.8,7.8,10.2,0,0,7);x.fill();x.restore()}}}
-// the default background is a little darker behind the dark mannequin, so its outline still reads
-const backdrop=()=>view2==='mannequin'&&ground==='#3a3a46'?'#18181d':ground;
-// index of the last hoodie piece: the head goes right in front of it
-const hoodAt=D=>D.findLastIndex(g=>hd(g.q.o.it)&&!g.hole&&!g.q.soft&&g.z==='top');
-const HEAD='M46 32V41Q50 44.5 54 41V32Z';
-function setView(v){view2=v;ls.set('fb-view',v);const m=v==='mannequin';$('viewF').setAttribute('aria-pressed',!m);$('viewM').setAttribute('aria-pressed',m);cv.hidden=m;$('doll').hidden=!m;paint()}
-
 /* ---------- rendering ---------- */
 const cv=$('cv');let queued=0;
-const paint=()=>{if(queued)return;queued=requestAnimationFrame(()=>{queued=0;$('stage').style.setProperty('--board',backdrop());if(view2==='mannequin')return dress();const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width)return;const w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h)cv.width=w,cv.height=h;draw(cv,board,{ghost:1,sel})})};
+const paint=()=>{if(queued)return;queued=requestAnimationFrame(()=>{queued=0;$('stage').style.setProperty('--board',ground);const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width)return;const w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h)cv.width=w,cv.height=h;draw(cv,board,{ghost:1,sel})})};
 const ro=new ResizeObserver(paint);ro.observe($('stage'));
 function keep(){hist.push(JSON.stringify(board));if(hist.length>60)hist.shift()}
 function changed(){ls.set('fb-board',board);$('stage').dataset.empty=!board.length;$('undo').disabled=!hist.length;paint();notes();layers();closet();$('claude').hidden=true}
@@ -278,8 +255,7 @@ cv.onkeydown=e=>{const p=board.find(p=>p.id===sel);if(p&&(e.key==='Delete'||e.ke
 const thumb=(b,bg)=>{const c=el('canvas',{width:336,height:420});draw(c,b,{bg:bg||'#3a3a46'});return c};
 function showIdeas(){const l=ideas();$('ideas').replaceChildren(...l.map(c=>{const tops=c.filter(i=>grp(i)==='top'),b=c.map(i=>i.shut&&tops.length>1&&!tops.some(hd)?{id:i.id,open:true}:{id:i.id});return el('div',{className:'idea'},el('button',{className:'go','aria-label':'Wear '+c.map(i=>i.name).join(', '),onclick(){keep();board=b.map(p=>({...p}));sel=null;changed();$('stage').scrollIntoView({block:'nearest'})}},thumb(b)),el('p',{textContent:c.map(i=>i.name).join(' + ')}))}));if(!l.length)$('ideas').append(el('p',{className:'mut',textContent:$('use').checked&&sel?'Nothing in your closet really works with that piece.':'Nothing in your closet really goes together yet. Add more clothes.'}))}
 function showLooks(){$('looks').replaceChildren(...looks.map(k=>{const miss=k.board.some(p=>!by(p.id));return el('div',{className:'idea'},el('button',{className:'go','aria-label':'Open '+k.name,onclick(){keep();board=k.board.filter(p=>by(p.id)).map(p=>({...p}));sel=null;changed();$('stage').scrollIntoView({block:'nearest'})}},thumb(k.board)),el('div',{className:'row',style:'justify-content:space-between;flex-wrap:nowrap'},el('p',{textContent:k.name+(miss?' (piece removed)':'')}),el('button',{className:'quiet',textContent:'×','aria-label':'Delete '+k.name,onclick(){looks=looks.filter(x=>x!==k);drop(k.id);showLooks()}})))}));if(!looks.length)$('looks').append(el('p',{className:'mut',textContent:'Looks you save show up here.'}))}
-$('viewF').onclick=()=>setView('flat');$('viewM').onclick=()=>setView('mannequin');setView(view2==='mannequin'?view2:'flat');
-$('doll').onclick=e=>{for(const z of [...$('garments').querySelectorAll('.zone')].reverse()){const c=z.firstChild,r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*c.width|0,y=(e.clientY-r.top)/r.height*c.height|0;if(x>=0&&y>=0&&x<c.width&&y<c.height&&c.getContext('2d').getImageData(x,y,1,1).data[3]>60){sel=z.dataset.id;changed();return}}sel=null;changed()};
+paint();
 [['#3a3a46','Slate'],['#d3d2cd','Light grey'],['#ffffff','White'],['#161616','Black']].forEach(([c,n])=>{const i=el('i');i.style.background=c;$('dots').append(el('button',{'aria-label':n+' board','aria-pressed':c===ground,onclick(e){ground=c;ls.set('fb-ground',c);[...$('dots').children].forEach(x=>x.setAttribute('aria-pressed',x===e.currentTarget));paint()}},i))});
 $('undo').onclick=()=>{if(hist.length){board=JSON.parse(hist.pop());sel=null;changed()}};
 $('fit').onclick=()=>{keep();board=board.filter(p=>by(p.id)).map(p=>({id:p.id})).sort((a,b)=>rank(by(a.id))-rank(by(b.id)));changed()};
@@ -402,7 +378,7 @@ async function restore(file){let d;try{d=JSON.parse(await file.text())}catch{thr
  $('bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;say('Restoring...');try{const n=await restore(f);say(`Restored ${n} ${n===1?"piece":"pieces"}. Anything you added since is still here.`)}catch(x){say(/backup/.test(x?.message)?x.message:'That file could not be restored.',1)}}}
 if(phone){navigator.storage?.persist?.().catch(()=>{});document.documentElement.classList.add('phone');
  NAT.app.addListener('backButton',()=>{if($('bkD').open)$('bkD').close();else if($('dlg').open)next();else if(scrollY>40)scrollTo({top:0,behavior:'smooth'});else NAT.app.minimizeApp()})}
-const picture=async()=>{const c=el('canvas',{width:1200,height:1500});if(view2==='mannequin')await drawDoll(c,board);else draw(c,board);return new Promise(r=>c.toBlob(r,'image/png'))};
+const picture=async()=>{const c=el('canvas',{width:1200,height:1500});draw(c,board);return new Promise(r=>c.toBlob(r,'image/png'))};
 $('pic').onclick=async()=>{if(!board.length)return;try{await handOver(await picture(),'outfit.png')}catch(e){if(!cancelled(e))$('where').textContent='Could not share the picture'}};
 let canTag=false,sample=null;
 async function boot(){try{idb=await new Promise((r,j)=>{const q=indexedDB.open('fitboard',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j()})}catch{}
