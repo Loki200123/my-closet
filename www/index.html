@@ -48,7 +48,9 @@ main h2{font-size:14px;margin-bottom:8px}main>*{padding:10px}
 #garments{position:absolute;inset:0;z-index:1}
 /* category anchors: where each kind of clothing sits on the mannequin */
 .zone{position:absolute;left:50%;transform:translateX(-50%);aspect-ratio:1;pointer-events:none}
-.zone.hat{top:2%;width:28%}.zone.top{top:17%;width:78%}.zone.bottom{top:44%;width:52%}.zone.shoes{top:86%;width:42%}.zone.bag{top:46%;left:88%;width:30%}
+.zone.hat{top:6.5%;width:25%}.zone.top{top:19%;width:82%}.zone.bottom{top:45%;width:62%}.zone.shoes{top:88%;width:40%}.zone.bag{top:47%;left:88%;width:30%}
+/* the head again, in front of a hood, so the hood sits behind it */
+.mq-head{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .garment{position:absolute;display:block;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 #verdict{position:relative;z-index:2;width:max-content;margin:-15px auto 0;text-transform:capitalize;box-shadow:0 0 0 3px var(--card)}
 #dots{display:flex;justify-content:center;margin-top:6px}#dots button{width:40px;min-height:40px;padding:0;border:0;display:grid;place-items:center}#dots i{width:20px;height:20px;border-radius:50%;border:2px solid #77778a}#dots [aria-pressed=true] i{border:3px solid var(--acc)}
@@ -78,8 +80,8 @@ button[aria-pressed=true]{border-color:var(--acc)}
 <section id="theory" class="card" aria-label="Color theory"><div class="t"><h2>Color Theory</h2><span class="mut" id="pageN"></span><span class="badge" id="pct"></span></div><div id="palette" aria-hidden="true"></div></section>
 <main><section id="stage" class="card" aria-label="Outfit preview"><h2>Outfit Preview</h2>
 <div class="preview-stage"><canvas id="cv" tabindex="0" aria-label="Outfit preview. Tap a piece to select it."></canvas>
-<div id="doll" hidden><svg id="mannequin" viewBox="0 0 100 200" aria-hidden="true"><defs><linearGradient id="mqA" x1="0" x2="1"><stop offset="0" stop-color="#7f8290"/><stop offset=".38" stop-color="#b9bcc8"/><stop offset=".62" stop-color="#a9acb9"/><stop offset="1" stop-color="#6d707d"/></linearGradient></defs>
-<g id="mqS" fill="url(#mqA)"><path d="M37 41C31 43 28.5 50 27 59L20 90C18.5 95 17 101 19 103.5C21 105.5 24 103 25 98L36 66Z"/><path d="M63 41C69 43 71.5 50 73 59L80 90C81.5 95 83 101 81 103.5C79 105.5 76 103 75 98L64 66Z"/><path d="M45.5 26H54.5V35C55.5 39.5 60 41.5 64.5 43C68.5 45 69 49 68 55C67 63 66 70 66 77C66 84 68.5 90 68.5 97C68.5 112 66 128 64.5 142C63.5 156 62.5 170 61.5 183C62 187 65.5 190 65.5 192.5C65.5 194 63 194.5 60 194.5C56 194.5 54.5 193.5 54.5 191C54.5 173 52.5 150 51.5 130L50 108L48.5 130C47.5 150 45.5 173 45.5 191C45.5 193.5 44 194.5 40 194.5C37 194.5 34.5 194 34.5 192.5C34.5 190 38 187 38.5 183C37.5 170 36.5 156 35.5 142C34 128 31.5 112 31.5 97C31.5 90 34 84 34 77C34 70 33 63 32 55C31 49 31.5 45 35.5 43C40 41.5 44.5 39.5 45.5 35Z"/><ellipse cx="50" cy="18" rx="8.3" ry="11.2"/></g></svg><div id="garments"></div></div>
+<div id="doll" hidden><svg id="mannequin" viewBox="0 0 100 200" aria-hidden="true"><defs><linearGradient id="mqA" gradientUnits="userSpaceOnUse" x1="30" y1="14" x2="62" y2="196"><stop offset="0" stop-color="#3A3A46"/><stop offset="1" stop-color="#262630"/></linearGradient></defs>
+<g id="mqS" fill="url(#mqA)" stroke="#fff" stroke-opacity=".09" stroke-width=".5"><path d="M46 32V37.5C45.5 41 39 42.5 35.5 45C32.5 47 31 50.5 29.6 54.5C28.4 58.5 33.2 60.2 34.8 56.6L36.2 53.5C36.6 62 37.5 71 37.5 78C37.5 85 36 91 36 98C35.5 125 35 150 34.7 184C34.5 188 32 191.5 32 194C32 196 34 196.5 36.5 196.5C39.5 196.5 40.5 195.5 40.6 192C41.5 165 45 140 49 113.5Q50 110 51 113.5C55 140 58.5 165 59.4 192C59.5 195.5 60.5 196.5 63.5 196.5C66 196.5 68 196 68 194C68 191.5 65.5 188 65.3 184C65 150 64.5 125 64 98C64 91 62.5 85 62.5 78C62.5 71 63.4 62 63.8 53.5L65.2 56.6C66.8 60.2 71.6 58.5 70.4 54.5C69 50.5 67.5 47 64.5 45C61 42.5 54.5 41 54 37.5V32Z"/><ellipse cx="50" cy="24.8" rx="7.8" ry="10.2"/></g></svg><div id="garments"></div></div>
 </div><div id="verdict" class="badge" role="status"></div><div id="dots" role="group" aria-label="Preview background"></div></section>
 <aside class="card" aria-label="Layers"><h2>Layers, Front to Back</h2><div id="layers"></div></aside></main>
 </div>
