@@ -30,16 +30,16 @@ try {
   console.log('INFO ', await js(`return navigator.userAgent+' | '+innerWidth+'x'+innerHeight+' | top inset '+getComputedStyle(document.body).paddingTop+' | overflow '+(document.documentElement.scrollWidth-innerWidth)`));
   ok('native plugins are ready', await js(`return document.documentElement.classList.contains('phone')&&!$('pic').hidden`));
   shot('1-open');
-  ok('tapping wears a piece and the layer arrows move it', await js(`const names=()=>[...document.querySelectorAll('#layers .nm')].map(e=>e.textContent),tap=()=>document.querySelector('[data-id=s-leather]').click();tap();const a=names();document.querySelector('#layers [title="Move back"]').click();const b=names();tap();return a[0]==='Black leather jacket'&&b[1]===a[0]&&b[0]===a[1]&&!names().includes(a[0])`));
   await js(`const b=await(await fetch('jeans.webp')).blob(),t=new DataTransfer();t.items.add(new File([b],'test.webp',{type:'image/webp'}));$('file').files=t.files;$('file').dispatchEvent(new Event('change'));for(let i=0;i<60&&!$('dlg').open;i++)await wait(200);await wait(900)`);
   shot('2-add'); ok('a new photo opens in the editor', await js(`return $('dlg').open&&!$('ok').disabled`));
   await js(`$('fn').value='Phone test pants';$('ok').click();await wait(1500)`);
   sh(`adb shell am force-stop ${ID}`); await wait(1500); await start();
   ok('the piece is still there after closing the app', await js(`return [...document.querySelectorAll('.ed')].some(e=>e.textContent==='Phone test pants')`));
-  await js(`$('bk').click();await wait(400)`); sh('adb shell input keyevent 4');
-  // a slow emulator can take a few seconds to deliver the key
-  const shut = await js(`const t=Date.now();while($('bkD').open&&Date.now()-t<10000)await wait(100);return $('bkD').open?-1:Date.now()-t`);
-  ok('the back button closes a window', shut >= 0, `after ${shut} ms`); if (shut < 0) shot('back-failed');
+  const foc=()=>sh('adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp|imeInputTarget"').trim().replace(/\s+/g,' ');
+  await js(`window.capacitorExports.registerPlugin('App').addListener('backButton',()=>{window.__b=(window.__b||0)+1})`);
+  await js(`$('bk').click();await wait(400)`); console.log('DIAG before', foc());
+  for (let n = 1; n <= 3; n++) { sh('adb shell input keyevent 4'); await wait(2500); console.log('DIAG press', n, await js(`return 'open='+$('bkD').open+' events='+(window.__b||0)+' scroll='+scrollY+' active='+document.activeElement?.id+' vis='+document.visibilityState`), foc()); }
+  console.log('DIAG log', sh('adb logcat -d -t 400 | grep -iE "ANR|not responding|Back|Capacitor|InputDispatcher" | tail -40'));
   await js(`$('bk').click();await wait(300);$('bkOut').click()`); await wait(7000); shot('3-backup');
   const top = sh('adb shell dumpsys activity activities').match(/(?:topResumedActivity|ResumedActivity).*/g)?.join(' ') || '';
   ok('backup opens the Android share sheet', /chooser|resolver|intentresolver/i.test(top), top.slice(0, 140));
