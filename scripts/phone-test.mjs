@@ -36,8 +36,10 @@ try {
   await js(`$('fn').value='Phone test pants';$('ok').click();await wait(1500)`);
   sh(`adb shell am force-stop ${ID}`); await wait(1500); await start();
   ok('the piece is still there after closing the app', await js(`return [...document.querySelectorAll('.ed')].some(e=>e.textContent==='Phone test pants')`));
-  await js(`$('bk').click();await wait(400)`); sh('adb shell input keyevent 4'); await wait(1200);
-  ok('the back button closes a window', !(await js(`return $('bkD').open`)));
+  await js(`$('bk').click();await wait(400)`); sh('adb shell input keyevent 4');
+  // a slow emulator can take a few seconds to deliver the key
+  const shut = await js(`const t=Date.now();while($('bkD').open&&Date.now()-t<10000)await wait(100);return $('bkD').open?-1:Date.now()-t`);
+  ok('the back button closes a window', shut >= 0, `after ${shut} ms`); if (shut < 0) shot('back-failed');
   await js(`$('bk').click();await wait(300);$('bkOut').click()`); await wait(7000); shot('3-backup');
   const top = sh('adb shell dumpsys activity activities').match(/(?:topResumedActivity|ResumedActivity).*/g)?.join(' ') || '';
   ok('backup opens the Android share sheet', /chooser|resolver|intentresolver/i.test(top), top.slice(0, 140));
